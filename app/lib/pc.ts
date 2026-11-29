@@ -6,7 +6,7 @@
  * COMO ATUALIZAR A CADA VERSÃO: compilar (pc/instalador/compilar.ps1 no repo privado), criar a release
  * `pc-v<versão>` aqui com o arquivo `MacroForge-PC-Setup-<versão>.exe` e trocar PC_VERSAO abaixo.
  */
-export const PC_VERSAO = "0.1.13";
+export const PC_VERSAO = "0.1.14";
 
 export const URL_INSTALADOR_PC =
   `https://github.com/Meytsu/macroforge-site/releases/download/pc-v${PC_VERSAO}/MacroForge-PC-Setup-${PC_VERSAO}.exe`;
@@ -21,6 +21,13 @@ export const URL_INSTALADOR_PC =
  * ⚠️ O CHANGELOG É LIDO PELO CLIENTE na janela da atualização. Não anunciar o que não funciona.
  */
 export const PC_CHANGELOG: string[] = [
+  "Missão de Guerra (TG): depois que o Guardião do Legado cai, o programa vai ao centro do ponto, acha o Núcleo do Legado na tela, captura e evoca o nosso Guardião com 500 pontos.",
+  "TG: não larga mais o Guardião quase morto; na Barreira do Legado procura o Guardião na hora (segundos, não minutos) e, se o jogo recusar a captura com a Barreira de pé, fica e derruba a Barreira.",
+  "TG: ressurreição certa também do lado Capella; espera a faixa START sumir antes de escolher o ponto; portão da base inimiga sem alvo passa ao outro portão e depois ao centro da base.",
+  "TG: o programa ligado depois de uma guerra fecha sozinho as janelas do fim (Chat do Líder, Tesouro da Guilda, Recompensa, Batalha) e segue.",
+  "Compra em Massa no Vendedor Unon mais firme: espera a mensagem do sistema sair, acha o cartão pela referência e respeita o máximo que o personagem pode comprar (conferida nos 37 itens do Unon, 2 vezes, sem erro).",
+  "Tokens do evento: abre os de bronze, prata e ouro, também nas abas V a VIII do inventário, e troca de aba mais rápido.",
+  "Conta Premium: o reconhecimento do AUTO de cima fica desligado nesta versão até ser confirmado; o programa usa o AUTO de sempre.",
   "Compra no Vendedor Unon: se o jogo levar o personagem a outro NPC (vendedor de armas, armazém…), o programa fecha na hora, teleporta pelo mapa e volta ao Unon sozinho.",
   "Atualização: não é mais preciso abrir o programa duas vezes para atualizar, e ele reabre sozinho no fim.",
   "Com o programa aberto, uma janela avisa quando sai uma versão nova; em \"Depois\", um ícone no canto de cima lembra a atualização.",
