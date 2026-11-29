@@ -16,6 +16,18 @@ type Versao = { versionCode: number; versionName: string; changelog: string[] };
 // Todas as versões publicadas, da mais nova para a mais antiga (a 1.0.3 não tem registro).
 const HISTORICO: Versao[] = [
   {
+    versionCode: 13,
+    versionName: "1.3.2",
+    changelog: [
+      "O app não fecha mais sozinho em emuladores (MSI, MuMu, BlueStacks): o leitor de texto roda nativo neles.",
+      "Missão de Guerra (TG): depois que o Guardião do Legado cai, o app vai ao centro do ponto, acha o Núcleo do Legado na tela, captura e evoca o nosso Guardião com 500 pontos.",
+      "TG: não larga mais o Guardião quase morto; na Barreira do Legado procura o Guardião na hora e, se o jogo recusar a captura com a Barreira de pé, fica e derruba a Barreira.",
+      "TG: ressurreição certa nos dois lados, espera a faixa START sumir antes de escolher o ponto e fecha sozinho as janelas do fim da guerra.",
+      "Compra em Massa no Vendedor Unon: compra tudo de uma vez, com a quantidade conferida e o máximo que o personagem pode comprar; espera a mensagem do sistema sair antes de tocar.",
+      "Tokens do evento: abre os de bronze, prata e ouro, também nas abas V a VIII do inventário.",
+    ],
+  },
+  {
     versionCode: 12,
     versionName: "1.3.1",
     changelog: [
