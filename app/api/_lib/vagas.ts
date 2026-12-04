@@ -140,3 +140,19 @@ export async function recusaDoTrial(clienteId: string, device: string, rota: str
     throw e;
   }
 }
+
+/**
+ * (2026-12-04, sql/21) A última resolução de tela do app ("1920x1080") vem no sinal de vida — o banco guarda em
+ * clientes.ultima_resolucao (substitui a anterior) para o suporte ver de cara. NUNCA derruba o sinal: valor estranho é
+ * ignorado e falha do banco (ex.: o sql/21 ainda não rodou) só vai para o log.
+ */
+export async function anotarResolucao(clienteId: string, valor: unknown): Promise<void> {
+  if (typeof valor !== "string") return;
+  const r = valor.trim().toLowerCase().replace("×", "x");
+  if (!/^[0-9]{3,5}x[0-9]{3,5}$/.test(r)) return;
+  try {
+    await rpc("mf_anotar_resolucao", { p_cliente_id: clienteId, p_resolucao: r });
+  } catch (e) {
+    console.warn("[anotarResolucao] ignorado:", e instanceof Error ? e.message : e);
+  }
+}
