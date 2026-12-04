@@ -1,3 +1,5 @@
+import { HISTORICO } from "../lib/app-versoes";
+
 export const metadata = {
   title: "Changelog — MacroForge",
   description: "Histórico de versões do MacroForge — o que mudou em cada release.",
@@ -5,14 +7,15 @@ export const metadata = {
 
 type Release = {
   versao: string;
-  data: string;
+  data?: string;
   destaque?: string;
   novidades?: string[];
   correcoes?: string[];
 };
 
-// Mais recente em CIMA. Adicionar nova versão = novo objeto no topo do array.
-const releases: Release[] = [
+// Versões do app (1.0.1 em diante): vêm de app/lib/app-versoes.ts — a mesma lista que o app mostra na tela Sobre.
+// Para uma versão nova, edite SÓ aquele arquivo. Aqui embaixo fica apenas o lançamento (v1.0).
+const lancamento: Release[] = [
   {
     versao: "v1.0",
     data: "Lançamento — junho de 2026",
@@ -35,6 +38,11 @@ const releases: Release[] = [
   },
 ];
 
+const releases: Release[] = [
+  ...HISTORICO.map((v) => ({ versao: `v${v.versionName}`, data: v.data, novidades: v.changelog })),
+  ...lancamento,
+];
+
 export default function Changelog() {
   return (
     <main className="min-h-screen bg-[#0D1117] text-white pt-20 px-6 pb-12">
@@ -52,8 +60,12 @@ export default function Changelog() {
             >
               <div className="flex items-baseline gap-3 mb-2 flex-wrap">
                 <h2 className="text-2xl font-bold text-[#D4A017]">{rel.versao}</h2>
-                <span className="text-gray-500 text-sm">•</span>
-                <span className="text-gray-400 text-sm">{rel.data}</span>
+                {rel.data && (
+                  <>
+                    <span className="text-gray-500 text-sm">•</span>
+                    <span className="text-gray-400 text-sm">{rel.data}</span>
+                  </>
+                )}
               </div>
 
               {rel.destaque && (

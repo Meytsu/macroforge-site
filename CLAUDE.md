@@ -205,6 +205,20 @@ site/
 
 ---
 
+## Versão nova do app (aviso de atualização + /changelog)
+
+A lista de versões do app fica em **`app/lib/app-versoes.ts`** (`HISTORICO`, mais nova no topo). Ela alimenta:
+- `/api/app-version` — o app lê: avisa "Versão X disponível" quando o `versionCode` daqui é maior que o dele, e mostra o
+  histórico na tela Sobre;
+- a página pública `/changelog`.
+
+A cada release: acrescentar a versão no topo do `HISTORICO` (versionCode igual ao do `app/app/build.gradle.kts`, texto
+em PT-BR para o cliente, `data` opcional) **só depois que o Google aprovar a produção** — antes disso o aviso manda o
+cliente para a Play sem atualização lá. Versão que só foi para o teste interno não entra sozinha: as novidades dela vão
+junto na próxima (ex.: a 1.3.4 reúne a 1.3.3).
+
+---
+
 ## Onde registrar mudanças no site
 
 Decisões, bugs, e tarefas relacionados ao site vão pro repo **privado `macroforge`**:
