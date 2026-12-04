@@ -16,6 +16,19 @@ type Versao = { versionCode: number; versionName: string; changelog: string[] };
 // Todas as versões publicadas, da mais nova para a mais antiga (a 1.0.3 não tem registro).
 const HISTORICO: Versao[] = [
   {
+    // 1.3.3 (vc14) só foi para o teste interno: as novidades dela vêm juntas aqui
+    versionCode: 15,
+    versionName: "1.3.4",
+    changelog: [
+      "Esta versão reúne as novidades da 1.3.3 e da 1.3.4.",
+      "Telas 1920x1080 (1080p): o app agora tem reconhecimento próprio para essa resolução — tela inicial, todas as DGs, lojas e a Missão de Guerra (TG).",
+      "TG: troca de canal pela leitura do número na tela, ressurreição mais confiável, não insiste em evocar sem grupo e recebe o Tesouro da Guilda logo no fim da guerra.",
+      "Janela de Item Periódico Expirado fechada automaticamente.",
+      "DGs mais rápidas: o toque em \"Mover para o próximo local\" ficou mais ágil.",
+      "Quem usa 720p continua com o mesmo funcionamento de antes.",
+    ],
+  },
+  {
     versionCode: 13,
     versionName: "1.3.2",
     changelog: [
