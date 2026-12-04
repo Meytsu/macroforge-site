@@ -12,6 +12,19 @@ export type Versao = { versionCode: number; versionName: string; changelog: stri
 // Todas as versões publicadas, da mais nova para a mais antiga (a 1.0.3 não tem registro).
 export const HISTORICO: Versao[] = [
   {
+    versionCode: 16,
+    versionName: "1.3.5",
+    data: "dezembro de 2026",
+    changelog: [
+      "1080p: corrigidas as DGs que não eram reconhecidas na loja (ex.: Apocalipse Dimensional, Castelo das Ilusões, Siena, Arena do Caos).",
+      "Tokens do evento em 1080p: o app não trava mais na janela de resultado (\"Completo\").",
+      "TG: lado da Aliança reconhecido em 1080p, bases conquistadas identificadas pela cor, novo toque quando o personagem não anda e Evocar com Alz.",
+      "Novo: botão Enviar relatório no Log do overlay — gera um arquivo com o registro e as imagens para mandar ao suporte.",
+      "Histórico de ações mostra as falhas com a imagem do erro (toque para ampliar).",
+      "Playlist: o Carregar confere a captura de tela e a acessibilidade antes de começar.",
+    ],
+  },
+  {
     // 1.3.3 (vc14) só foi para o teste interno: as novidades dela vêm juntas aqui
     versionCode: 15,
     versionName: "1.3.4",
