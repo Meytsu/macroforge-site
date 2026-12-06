@@ -6,7 +6,7 @@
  * COMO ATUALIZAR A CADA VERSÃO: compilar (pc/instalador/compilar.ps1 no repo privado), criar a release
  * `pc-v<versão>` aqui com o arquivo `MacroForge-PC-Setup-<versão>.exe` e trocar PC_VERSAO abaixo.
  */
-export const PC_VERSAO = "0.1.14";
+export const PC_VERSAO = "0.1.15";
 
 export const URL_INSTALADOR_PC =
   `https://github.com/Meytsu/macroforge-site/releases/download/pc-v${PC_VERSAO}/MacroForge-PC-Setup-${PC_VERSAO}.exe`;
@@ -21,6 +21,12 @@ export const URL_INSTALADOR_PC =
  * ⚠️ O CHANGELOG É LIDO PELO CLIENTE na janela da atualização. Não anunciar o que não funciona.
  */
 export const PC_CHANGELOG: string[] = [
+  "Novo: Cabal Next no Windows (em fase de testes para DGs). Cada janela aberta do jogo aparece como \"Cabal Next 1\", \"Cabal Next 2\"… junto com os Androids, com play, pausa e playlist.",
+  "Cabal Next: o programa abre o jogo sozinho, acerta as configurações (janela 1280x720, escala 100%) e entra pela tela inicial e pelo login salvo (nunca digita usuário nem senha).",
+  "Level UP no Cabal Next: escolhe a nação que você marcar nas opções do Up, fecha as Últimas Notícias e distribui os pontos do personagem quando a bolinha vermelha aparece.",
+  "No Cabal Next o robô usa o mouse do Windows. Para parar: Ctrl+F12; para pausar: Ctrl+F11 (troque em Configurações → Atalhos do teclado). Também pausa: o mouse no canto superior esquerdo da tela.",
+  "Level UP: agora só faz as quests (as compras dos níveis 30 e 70 saíram), não fecha e reabre a Missão no começo e não perde tempo rolando listas curtas.",
+  "Cada tela mostra qual Cabal está rodando nela (Cabal Mobile ou Cabal Next).",
   "Missão de Guerra (TG): depois que o Guardião do Legado cai, o programa vai ao centro do ponto, acha o Núcleo do Legado na tela, captura e evoca o nosso Guardião com 500 pontos.",
   "TG: não larga mais o Guardião quase morto; na Barreira do Legado procura o Guardião na hora (segundos, não minutos) e, se o jogo recusar a captura com a Barreira de pé, fica e derruba a Barreira.",
   "TG: ressurreição certa também do lado Capella; espera a faixa START sumir antes de escolher o ponto; portão da base inimiga sem alvo passa ao outro portão e depois ao centro da base.",
