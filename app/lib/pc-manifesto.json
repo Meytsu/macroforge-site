@@ -1,6 +1,6 @@
 {
-  "versao": "0.1.15",
-  "gerado_em": "2026-12-06T03:52:45Z",
+  "versao": "0.1.16",
+  "gerado_em": "2026-12-08T19:07:12Z",
   "arquivos": {
     "_bz2.pyd": {"sha256": "65f610646d10d5babea080e060d244b546ec52c54012e5e937dc72dcc2e2e7bc", "tamanho": 86896},
     "_cffi_backend.pyd": {"sha256": "9af5e4f68a41f26b726f2e9424f9d58a4f5666189f6a48be95f406b257102aec", "tamanho": 181248},
@@ -101,7 +101,7 @@
     "licencas/Python-PSF-LICENSE.txt": {"origem": "0.1.15", "sha256": "8bfef083a7b907c6f7f719e1105c661d9cdf33a57d2022ec5bf4f645262f160a", "tamanho": 36937},
     "licencas/scrcpy-Apache-2.0.txt": {"origem": "0.1.15", "sha256": "c3e9e28510432a156bd5907d4d728862237d1ac410b5266377df587b03404906", "tamanho": 11591},
     "licencas/tesseract-LICENSE.txt": {"sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30", "tamanho": 11358},
-    "MacroForge.exe": {"origem": "0.1.15", "sha256": "dd546cc2d1424daf55b9ffbad0dd0afb3d66c1d711a06df4ede87707cabbae55", "tamanho": 36931584},
+    "MacroForge.exe": {"origem": "0.1.16", "sha256": "fae1d388f6c501116de06bf627e2b949ec0ebecf9e08e53b147301c012a0195a", "tamanho": 37008384},
     "MacroForge.ico": {"sha256": "8b33ba87ba882c8a9118c341ef5b1d1af0750d93699796d7f080bb40f496c769", "tamanho": 92432},
     "macroforge_pc/recursos/mf-tela.jar": {"sha256": "5e687ad488acaf0c6b4247ee263ad2f1dcd42748597b065f8a87bfdd0bfb0fcb", "tamanho": 3328},
     "msvcp140.dll": {"sha256": "f6f1d55bfd64027820ddce48f9cd8cf46d53bfa34047e6acf4ef348d492a05cb", "tamanho": 549176},
@@ -1139,6 +1139,6 @@
     "unicodedata.pyd": {"sha256": "208ee1cd3cbad0828433ca7246b05be2b1ff5569983d27d296c0b38888585488", "tamanho": 1140592},
     "vcruntime140.dll": {"sha256": "052ad6a20d375957e82aa6a3c441ea548d89be0981516ca7eb306e063d5027f4", "tamanho": 120400},
     "vcruntime140_1.dll": {"sha256": "6a99bc0128e0c7d6cbbf615fcc26909565e17d4ca3451b97f8987f9c6acbc6c8", "tamanho": 49776},
-    "versao.txt": {"origem": "0.1.15", "sha256": "62b370aec7253929a7105e1e6dfc91245579a88a7603b8b2bd676580c5761c9a", "tamanho": 6}
+    "versao.txt": {"origem": "0.1.16", "sha256": "7845cf90979e33caf7d6685d76f320c03a236a48db2dc791d9a1fc425d19b68d", "tamanho": 6}
   }
 }

@@ -6,7 +6,7 @@
  * COMO ATUALIZAR A CADA VERSÃO: compilar (pc/instalador/compilar.ps1 no repo privado), criar a release
  * `pc-v<versão>` aqui com o arquivo `MacroForge-PC-Setup-<versão>.exe` e trocar PC_VERSAO abaixo.
  */
-export const PC_VERSAO = "0.1.15";
+export const PC_VERSAO = "0.1.16";
 
 export const URL_INSTALADOR_PC =
   `https://github.com/Meytsu/macroforge-site/releases/download/pc-v${PC_VERSAO}/MacroForge-PC-Setup-${PC_VERSAO}.exe`;
@@ -21,6 +21,10 @@ export const URL_INSTALADOR_PC =
  * ⚠️ O CHANGELOG É LIDO PELO CLIENTE na janela da atualização. Não anunciar o que não funciona.
  */
 export const PC_CHANGELOG: string[] = [
+  "Level UP: quando a quest certa não aparece na tela, o programa volta a rolar a lista do Cenário e da Normal até achá-la. Personagens de nível alto voltam a fazer as quests de Cenário.",
+  "Level UP: lê o nível do personagem também com 3 casas (como 161 ou 194). Antes podia parar com \"não consegui ler o nível\".",
+  "Level UP: leitura do nível das quests mais segura — se um número não for reconhecido, o programa confere de outro jeito em vez de parar.",
+  "Ctrl+F12 e Ctrl+F11 agora param e pausam só o Cabal Next; os Androids continuam rodando (eles não usam o mouse).",
   "Novo: Cabal Next no Windows (em fase de testes para DGs). Cada janela aberta do jogo aparece como \"Cabal Next 1\", \"Cabal Next 2\"… junto com os Androids, com play, pausa e playlist.",
   "Cabal Next: o programa abre o jogo sozinho, acerta as configurações (janela 1280x720, escala 100%) e entra pela tela inicial e pelo login salvo (nunca digita usuário nem senha).",
   "Level UP no Cabal Next: escolhe a nação que você marcar nas opções do Up, fecha as Últimas Notícias e distribui os pontos do personagem quando a bolinha vermelha aparece.",
