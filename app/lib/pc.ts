@@ -6,7 +6,7 @@
  * COMO ATUALIZAR A CADA VERSÃO: compilar (pc/instalador/compilar.ps1 no repo privado), criar a release
  * `pc-v<versão>` aqui com o arquivo `MacroForge-PC-Setup-<versão>.exe` e trocar PC_VERSAO abaixo.
  */
-export const PC_VERSAO = "0.1.16";
+export const PC_VERSAO = "0.1.17";
 
 export const URL_INSTALADOR_PC =
   `https://github.com/Meytsu/macroforge-site/releases/download/pc-v${PC_VERSAO}/MacroForge-PC-Setup-${PC_VERSAO}.exe`;
@@ -21,6 +21,9 @@ export const URL_INSTALADOR_PC =
  * ⚠️ O CHANGELOG É LIDO PELO CLIENTE na janela da atualização. Não anunciar o que não funciona.
  */
 export const PC_CHANGELOG: string[] = [
+  "Level UP: corrigida a leitura do nível do personagem — em alguns níveis (como 73) ele podia ser lido errado e o programa parava com \"nível insuficiente\" mesmo com quests disponíveis.",
+  "Level UP: ao escolher a quest, confere o nível da linha certa antes de tocar em Mover (a lista do jogo às vezes ainda está deslizando depois de trocar de aba).",
+  "Início: a versão instalada agora aparece embaixo da marca MacroForge.",
   "Level UP: quando a quest certa não aparece na tela, o programa volta a rolar a lista do Cenário e da Normal até achá-la. Personagens de nível alto voltam a fazer as quests de Cenário.",
   "Level UP: lê o nível do personagem também com 3 casas (como 161 ou 194). Antes podia parar com \"não consegui ler o nível\".",
   "Level UP: leitura do nível das quests mais segura — se um número não for reconhecido, o programa confere de outro jeito em vez de parar.",
