@@ -146,6 +146,23 @@ export async function recusaDoTrial(clienteId: string, device: string, rota: str
  * clientes.ultima_resolucao (substitui a anterior) para o suporte ver de cara. NUNCA derruba o sinal: valor estranho é
  * ignorado e falha do banco (ex.: o sql/21 ainda não rodou) só vai para o log.
  */
+/** A versão do app e a do pacote comum do robô novo (sql/22) — o app 1.4.0+ manda no sinal de vida:
+ *  { versao_app_code: 17, versao_app_nome: "1.4.0", versao_comum: 3 }. Nunca derruba o sinal (o banco só grava quando
+ *  mudou ou de hora em hora). App antigo (sem os campos) = nada a fazer. */
+export async function anotarVersao(clienteId: string, body: Record<string, unknown>): Promise<void> {
+  const code = Number(body.versao_app_code);
+  if (!Number.isInteger(code) || code < 1 || code > 2100000000) return;
+  const nome = typeof body.versao_app_nome === "string" && /^[0-9]{1,3}(\.[0-9]{1,4}){1,3}[A-Za-z0-9._-]{0,20}$/.test(body.versao_app_nome)
+    ? body.versao_app_nome : null;
+  const comumNum = Number(body.versao_comum);
+  const comum = Number.isInteger(comumNum) && comumNum >= 1 && comumNum <= 1000000 ? comumNum : null;
+  try {
+    await rpc("mf_anotar_versao", { p_cliente_id: clienteId, p_code: code, p_nome: nome, p_comum: comum });
+  } catch (e) {
+    console.warn("[anotarVersao] ignorado:", e instanceof Error ? e.message : e);
+  }
+}
+
 export async function anotarResolucao(clienteId: string, valor: unknown): Promise<void> {
   if (typeof valor !== "string") return;
   const r = valor.trim().toLowerCase().replace("×", "x");
