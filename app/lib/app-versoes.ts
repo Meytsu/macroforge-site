@@ -12,6 +12,21 @@ export type Versao = { versionCode: number; versionName: string; changelog: stri
 // Todas as versões publicadas, da mais nova para a mais antiga (a 1.0.3 não tem registro).
 export const HISTORICO: Versao[] = [
   {
+    versionCode: 17,
+    versionName: "1.4.0",
+    data: "dezembro de 2026",
+    changelog: [
+      "Robô novo dos Macros Forjados em todas as resoluções (a partir de 720p), inclusive na Missão de Guerra (TG).",
+      "Moldes em pacotes: um pacote comum e um por DG. O comum se atualiza sozinho e o app avisa o que mudou.",
+      "Tesouro da Guilda recebido automaticamente (Receba tudo e a Caixa Dourada).",
+      "Janelas do login tratadas sozinhas em qualquer ordem: Item Especial (Fechado Hoje), Item Expirado, Recompensa diária e o aviso de calabouço incompleto.",
+      "Reconexão: se a internet cair, o robô tenta entrar de novo por até 10 minutos e volta para a DG.",
+      "Compra mais rápida na Loja e no Vendedor Unon, e a lista do Unon agora passa por todos os itens.",
+      "Fim da DG mais rápido (Tesouro, SP Bônus e Completo em sequência).",
+      "Sub-Senha: se não estiver guardada, o app avisa e leva direto para Configurações.",
+    ],
+  },
+  {
     versionCode: 16,
     versionName: "1.3.5",
     data: "dezembro de 2026",
