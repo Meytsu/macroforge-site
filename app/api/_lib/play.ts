@@ -307,6 +307,68 @@ export async function consultarAssinatura(
 }
 
 // ------------------------------------------------------------
+// Adiar a cobrança (dar dias a quem assina)
+// ------------------------------------------------------------
+
+export interface AdiamentoPlay {
+  estado: string;
+  renovaSozinho: boolean;
+  /** Próxima cobrança antes do pedido. */
+  cobrancaAtual: string;
+  /** Próxima cobrança que o Google respondeu (na simulação: a que ficaria). */
+  cobrancaNova: string | null;
+}
+
+/**
+ * Adia a próxima cobrança (`purchases.subscriptionsv2.defer`): o cliente segue com acesso e não paga nos dias extras.
+ * `simular` = `validateOnly` do Google: confere o pedido e não muda nada.
+ *
+ * O `esperada` é a trava contra somar duas vezes: se a cobrança atual já não for essa, não envia o pedido.
+ */
+export async function adiarCobranca(
+  purchaseToken: string,
+  dias: number,
+  simular: boolean,
+  esperada: string | null
+): Promise<{ ok: true; r: AdiamentoPlay } | { ok: false; motivo: string; cobrancaAtual?: string }> {
+  const cabecalho = { Authorization: `Bearer ${await getAccessToken()}`, "Content-Type": "application/json" };
+  const url =
+    `${BASE_API}/applications/${PACKAGE_NAME}` +
+    `/purchases/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}`;
+
+  const res = await fetch(url, { headers: cabecalho, cache: "no-store" });
+  if (!res.ok) throw new Error(`subscriptionsv2.get falhou: ${res.status} ${(await res.text()).slice(0, 300)}`);
+  const d = await res.json();
+  const item = Array.isArray(d.lineItems) && d.lineItems.length === 1 ? d.lineItems[0] : null;
+  const cobrancaAtual: string | undefined = item?.expiryTime;
+  const estado = String(d.subscriptionState ?? "");
+  const renovaSozinho = Boolean(item?.autoRenewingPlan?.autoRenewEnabled);
+
+  if (!cobrancaAtual || !d.etag) return { ok: false, motivo: "resposta_incompleta" };
+  if (estado !== "SUBSCRIPTION_STATE_ACTIVE" || !renovaSozinho) {
+    return { ok: false, motivo: `nao_renova (${estado})`, cobrancaAtual };
+  }
+  if (!simular && (!esperada || Date.parse(esperada) !== Date.parse(cobrancaAtual))) {
+    return { ok: false, motivo: "cobranca_mudou", cobrancaAtual };
+  }
+
+  const ad = await fetch(`${url}:defer`, {
+    method: "POST",
+    headers: cabecalho,
+    cache: "no-store",
+    body: JSON.stringify({
+      deferralContext: { etag: d.etag, deferDuration: `${dias * 86400}s`, validateOnly: simular },
+    }),
+  });
+  if (!ad.ok) throw new Error(`subscriptionsv2.defer falhou: ${ad.status} ${(await ad.text()).slice(0, 300)}`);
+  const c = await ad.json();
+  return {
+    ok: true,
+    r: { estado, renovaSozinho, cobrancaAtual, cobrancaNova: c?.itemExpiryTimeDetails?.[0]?.expiryTime ?? null },
+  };
+}
+
+// ------------------------------------------------------------
 // Do plano base para (tier, plano, quantidade)
 // ------------------------------------------------------------
 
