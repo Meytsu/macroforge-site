@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { clientesPorEmail } from "@/app/api/_lib/email";
 
 // Status do trial pro app decidir se MOSTRA o botão do trial (MF-103; hoje 3 dias — ver ativar-trial).
 // Responde { jaUsou } = true se o cliente OU o device já tiveram um trial.
@@ -40,12 +41,8 @@ export async function POST(req: NextRequest) {
 
     // Trial já usado por ESTE cliente (qualquer device)?
     if (email && email.includes("@")) {
-      const cRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/clientes?email=eq.${encodeURIComponent(email)}&select=id&limit=1`,
-        { headers }
-      );
-      const clientes = await cRes.json();
-      if (Array.isArray(clientes) && clientes.length > 0) {
+      const clientes = await clientesPorEmail<{ id: string; email: string }>(email, "id");
+      if (clientes.length > 0) {
         const r = await fetch(
           `${SUPABASE_URL}/rest/v1/licencas?cliente_id=eq.${clientes[0].id}&plano=eq.trial&select=id&limit=1`,
           { headers }

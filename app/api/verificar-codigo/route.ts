@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { normalizarEmail } from "@/app/api/_lib/email";
 
 const SUPABASE_URL = process.env.SUPABASE_URL!;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY!;
@@ -11,7 +12,8 @@ const headers = {
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, codigo } = await req.json();
+    const { email: emailDigitado, codigo } = await req.json();
+    const email = normalizarEmail(emailDigitado); // o código é gravado com o e-mail normalizado
 
     if (!email || !codigo) {
       return NextResponse.json({ error: "Dados incompletos" }, { status: 400 });

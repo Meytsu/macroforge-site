@@ -5,6 +5,7 @@
 // a conta ser apagada pela faxina e cadastrar de novo.
 import { NextRequest, NextResponse } from "next/server";
 import { criarConfirmacao } from "@/app/api/_lib/confirmacao";
+import { clientesPorEmail } from "@/app/api/_lib/email";
 
 const SUPABASE_URL = process.env.SUPABASE_URL!;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY!;
@@ -27,18 +28,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "E-mail invalido" }, { status: 400 });
     }
 
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/clientes?email=eq.${encodeURIComponent(email)}&select=id,nome,email_confirmado`,
-      { headers }
+    const clientes = await clientesPorEmail<{ id: string; email: string; nome: string | null; email_confirmado?: boolean }>(
+      email,
+      "id,nome,email_confirmado"
     );
-    const clientes = await res.json();
 
     // Resposta IDÊNTICA pra "não existe" e pra "já confirmado".
     //
     // Se eu respondesse "conta não encontrada", esta rota viraria um detector de contas:
     // manda uma lista de e-mails, vê quais dão erro diferente, descobre quem tem conta no
     // MacroForge. É o mesmo cuidado que o GET do /api/confirmar-email toma.
-    if (!Array.isArray(clientes) || clientes.length === 0 || clientes[0].email_confirmado !== false) {
+    if (clientes.length === 0 || clientes[0].email_confirmado !== false) {
       return NextResponse.json({ ok: true });
     }
 
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const c = await criarConfirmacao(cliente.id, email, cliente.nome || "");
+    const c = await criarConfirmacao(cliente.id, cliente.email, cliente.nome || "");
 
     return NextResponse.json({ ok: true, pendencia: c.pendencia, emailEnviado: c.emailEnviado });
   } catch (error) {

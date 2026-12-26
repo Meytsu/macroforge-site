@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { randomInt } from "crypto";
+import { clientesPorEmail, normalizarEmail } from "@/app/api/_lib/email";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const SUPABASE_URL = process.env.SUPABASE_URL!;
@@ -60,9 +61,10 @@ async function registrarPedidoRecup(email: string) {
 
 export async function POST(req: NextRequest) {
   try {
-    const { email } = await req.json();
+    const { email: emailDigitado } = await req.json();
+    const email = normalizarEmail(emailDigitado);
 
-    if (!email || !email.includes("@")) {
+    if (!email.includes("@")) {
       return NextResponse.json({ error: "E-mail invalido" }, { status: 400 });
     }
 
@@ -76,11 +78,7 @@ export async function POST(req: NextRequest) {
     await registrarPedidoRecup(email);
 
     // Verifica se o cliente existe
-    const clienteRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/clientes?email=eq.${encodeURIComponent(email)}&select=id,nome`,
-      { headers }
-    );
-    const clientes = await clienteRes.json();
+    const clientes = await clientesPorEmail<{ id: string; email: string; nome: string | null }>(emailDigitado, "id,nome");
 
     if (clientes.length === 0) {
       return NextResponse.json({ error: "E-mail nao encontrado" }, { status: 404 });
@@ -105,7 +103,7 @@ export async function POST(req: NextRequest) {
     // Envia email
     await resend.emails.send({
       from: "MacroForge <noreply@macroforge.com.br>",
-      to: email,
+      to: clientes[0].email, // o do banco, não o digitado
       subject: "Codigo de recuperacao — MacroForge",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 400px; margin: 0 auto; background: #0D1117; color: #fff; padding: 32px; border-radius: 16px;">

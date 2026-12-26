@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { clienteIdDoHeader } from "@/app/api/_lib/auth";
 import { lerAparelho } from "@/app/api/_lib/vagas";
+import { clientesPorEmail } from "@/app/api/_lib/email";
 
 const SUPABASE_URL = process.env.SUPABASE_URL!;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY!;
@@ -79,14 +80,16 @@ export async function POST(req: NextRequest) {
     }
 
     // 1. Busca o cliente (pelo crachá ou, no caminho antigo, pelo e-mail)
-    const filtroCliente = clienteIdCracha
-      ? `id=eq.${encodeURIComponent(clienteIdCracha)}`
-      : `email=eq.${encodeURIComponent(emailCorpo)}`;
-    const clienteRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/clientes?${filtroCliente}&select=id,nome,email,email_confirmado`,
-      { headers }
-    );
-    const clientes = await lerLista<{ id: string; email: string; email_confirmado?: boolean }>(clienteRes, "clientes");
+    type ClienteTrial = { id: string; email: string; email_confirmado?: boolean };
+    const clientes = clienteIdCracha
+      ? await lerLista<ClienteTrial>(
+          await fetch(
+            `${SUPABASE_URL}/rest/v1/clientes?id=eq.${encodeURIComponent(clienteIdCracha)}&select=id,nome,email,email_confirmado`,
+            { headers }
+          ),
+          "clientes"
+        )
+      : await clientesPorEmail<ClienteTrial>(emailCorpo, "id,nome,email_confirmado");
 
     if (clientes.length === 0) {
       // Com crachá: a conta foi apagada depois do login (ex.: faxina) → entrar de novo, igual às rotas de vaga.

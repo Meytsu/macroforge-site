@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import { clientesPorEmail } from "@/app/api/_lib/email";
 
 const SUPABASE_URL = process.env.SUPABASE_URL!;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY!;
@@ -20,11 +21,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Verifica a senha do cliente (seguranca: so o dono pode resetar)
-    const clienteRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/clientes?email=eq.${encodeURIComponent(email)}&select=id,senha_hash`,
-      { headers }
-    );
-    const clientes = await clienteRes.json();
+    const clientes = await clientesPorEmail<{ id: string; email: string; senha_hash: string | null }>(email, "id,senha_hash");
 
     if (clientes.length === 0) {
       return NextResponse.json({ error: "Cliente nao encontrado" }, { status: 404 });

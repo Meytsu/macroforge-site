@@ -7,6 +7,7 @@
 // ============================================================
 
 import bcrypt from "bcryptjs";
+import { clientesPorEmail, normalizarEmail } from "@/app/api/_lib/email";
 
 const SUPABASE_URL = process.env.SUPABASE_URL!;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY!;
@@ -126,8 +127,10 @@ async function registrarTentativa(email: string, sucesso: boolean) {
  * Confere e-mail + senha. Lança erro em falha de infraestrutura (a rota responde 500).
  * `email` e `senha` vêm do corpo do pedido, sem tratamento (o tipo é conferido aqui).
  */
-export async function conferirLogin(email: unknown, senha: unknown): Promise<ResultadoLogin> {
-  if (typeof email !== "string" || !email || !email.includes("@")) {
+export async function conferirLogin(emailDigitado: unknown, senha: unknown): Promise<ResultadoLogin> {
+  // Daqui pra baixo só a forma normalizada: "Fulano@" e "fulano@" são a mesma conta E o mesmo contador de erros.
+  const email = normalizarEmail(emailDigitado);
+  if (!email.includes("@")) {
     return { ok: false, motivo: "email_invalido", status: 400, error: "E-mail invalido" };
   }
 
@@ -142,18 +145,14 @@ export async function conferirLogin(email: unknown, senha: unknown): Promise<Res
   }
 
   // Busca o cliente
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/clientes?email=eq.${encodeURIComponent(email)}&select=id,nome,email,whatsapp,pais,estado,cidade,senha_hash`,
-    { headers }
-  );
-  const clientes = await res.json();
+  const clientes = await clientesPorEmail<ClienteLogin>(emailDigitado, "id,nome,whatsapp,pais,estado,cidade,senha_hash");
 
   if (clientes.length === 0) {
     await registrarTentativa(email, false);
     return { ok: false, motivo: "email_nao_encontrado", status: 404, error: "E-mail nao encontrado" };
   }
 
-  const cliente = clientes[0] as ClienteLogin;
+  const cliente = clientes[0];
 
   if (!cliente.senha_hash) {
     return { ok: false, motivo: "sem_senha", status: 401, error: "Conta sem senha. Crie sua conta primeiro." };

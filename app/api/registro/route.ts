@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { criarConfirmacao } from "@/app/api/_lib/confirmacao";
+import { clientesPorEmail, normalizarEmail } from "@/app/api/_lib/email";
 
 const SUPABASE_URL = process.env.SUPABASE_URL!;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY!;
@@ -49,8 +50,9 @@ const headers = {
 
 export async function POST(req: NextRequest) {
   try {
-    const { nome, email, senha, whatsapp, pais, estado, cidade, codigo_pais } =
+    const { nome, email: emailDigitado, senha, whatsapp, pais, estado, cidade, codigo_pais } =
       await req.json();
+    const email = normalizarEmail(emailDigitado); // conta nova é gravada sempre assim
 
     // Validações
     if (!nome || !email || !senha) {
@@ -99,11 +101,12 @@ export async function POST(req: NextRequest) {
     }
 
     // Verifica se e-mail já existe
-    const checkRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/clientes?email=eq.${encodeURIComponent(email)}&select=id,senha_hash,email_confirmado`,
-      { headers }
-    );
-    const existing = await checkRes.json();
+    const existing = await clientesPorEmail<{
+      id: string;
+      email: string;
+      senha_hash: string | null;
+      email_confirmado?: boolean;
+    }>(emailDigitado, "id,senha_hash,email_confirmado");
 
     // Criptografa a senha
     const senha_hash = await bcrypt.hash(senha, 10);
@@ -140,7 +143,7 @@ export async function POST(req: NextRequest) {
       }
 
       try {
-        const conf = await criarConfirmacao(existing[0].id, email, nome);
+        const conf = await criarConfirmacao(existing[0].id, existing[0].email, nome);
         return NextResponse.json({
           ok: true,
           message: "Conta atualizada com sucesso",

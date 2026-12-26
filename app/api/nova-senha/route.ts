@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import { clientesPorEmail, normalizarEmail } from "@/app/api/_lib/email";
 
 const SUPABASE_URL = process.env.SUPABASE_URL!;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY!;
@@ -13,7 +14,8 @@ const headers = {
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, codigo, novaSenha } = await req.json();
+    const { email: emailDigitado, codigo, novaSenha } = await req.json();
+    const email = normalizarEmail(emailDigitado); // o código é gravado com o e-mail normalizado
 
     if (!email || !codigo || !novaSenha) {
       return NextResponse.json({ error: "Dados incompletos" }, { status: 400 });
@@ -43,6 +45,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Codigo expirado" }, { status: 410 });
     }
 
+    // A conta, achada ANTES de gastar o código. A troca de senha é pelo id: nunca um PATCH filtrado por e-mail.
+    const clientes = await clientesPorEmail<{ id: string; email: string }>(emailDigitado, "id");
+    if (clientes.length === 0) {
+      return NextResponse.json({ error: "E-mail nao encontrado" }, { status: 404 });
+    }
+
     // Marca o codigo como usado
     await fetch(
       `${SUPABASE_URL}/rest/v1/codigos_recuperacao?id=eq.${codigos[0].id}`,
@@ -52,7 +60,7 @@ export async function POST(req: NextRequest) {
     // Atualiza a senha
     const senha_hash = await bcrypt.hash(novaSenha, 10);
     const updateRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/clientes?email=eq.${encodeURIComponent(email)}`,
+      `${SUPABASE_URL}/rest/v1/clientes?id=eq.${clientes[0].id}`,
       { method: "PATCH", headers, body: JSON.stringify({ senha_hash }) }
     );
 

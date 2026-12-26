@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { clientesPorEmail } from "@/app/api/_lib/email";
 
-const SUPABASE_URL = process.env.SUPABASE_URL!;
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY!;
 
 export async function POST(req: NextRequest) {
   try {
@@ -11,16 +10,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ exists: false });
     }
 
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/clientes?email=eq.${encodeURIComponent(email)}&select=id,senha_hash`,
-      {
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-        },
-      }
-    );
-    const data = await res.json();
+    const data = await clientesPorEmail<{ id: string; email: string; senha_hash: string | null }>(email, "id,senha_hash");
 
     if (data.length === 0) {
       return NextResponse.json({ exists: false });
