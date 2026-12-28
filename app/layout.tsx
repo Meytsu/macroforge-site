@@ -6,6 +6,7 @@ import LuzesDoFundo from "./components/LuzesDoFundo";
 import { Analytics } from "@vercel/analytics/next";
 import JanelaCadastro from "./components/JanelaCadastro";
 import JanelaEntrar from "./components/JanelaEntrar";
+import JanelasDaConta from "./components/JanelasDaConta";
 
 // A mesma letra do app Android.
 const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"] });
@@ -31,6 +32,7 @@ export default function RootLayout({
         {children}
         <JanelaEntrar />
         <JanelaCadastro />
+        <JanelasDaConta />
         <Analytics />
       </body>
     </html>

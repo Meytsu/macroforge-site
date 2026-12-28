@@ -189,3 +189,12 @@ body::before {
 @keyframes clareia { to { opacity: 0; } }
 @keyframes surge-janela { from { opacity: 0; transform: translateY(32px) scale(.88); } }
 @keyframes escurece { from { opacity: 0; } }
+
+/* O menu do nome: o mesmo balão do "Entrar", saindo de baixo do nome */
+.menu-conta { visibility: hidden; opacity: 0; scale: .8; transform-origin: calc(100% - 2.5rem) 0; transition: scale .2s ease-in, opacity .2s ease-in, visibility .2s; }
+.menu-conta[data-aberto] { visibility: visible; opacity: 1; scale: 1; transition: scale .28s cubic-bezier(.2, 1.2, .4, 1), opacity .15s; }
+.menu-conta > ul::before {
+  content: ""; position: absolute; top: -8px; right: 2rem; width: 14px; height: 14px; transform: rotate(45deg);
+  background: var(--color-carta); border: solid rgb(212 160 23 / .7); border-width: 1px 0 0 1px; border-top-left-radius: 3px;
+}
+@media (prefers-reduced-motion: reduce) { .menu-conta, .menu-conta[data-aberto] { scale: 1; transition: none; } }

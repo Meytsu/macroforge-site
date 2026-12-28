@@ -7,6 +7,8 @@ import {
   NIVEIS, NOME_NIVEL, APARELHOS_DO_NIVEL, PCS_POR_PLANO, DIAS_DO_PLANO, precoNivel, formatarPreco,
   VENDA_PELO_SITE_ATIVA, URL_PLAY_STORE, ehNivelValido, type NivelId,
 } from "@/app/lib/precos";
+import AparelhosAcesos from "../components/AparelhosAcesos";
+import ComoAssinar, { TEM_COMO_ASSINAR } from "../components/ComoAssinar";
 import { abrirJanela } from "../components/Janela";
 import Quadro from "../components/Quadro";
 import Rodape from "../components/Rodape";
@@ -36,7 +38,6 @@ const ITENS = [
   "Todas as DGs e a TG, no app e no PC",
   "Coleção e Loja de DP no PC (no app, em breve)",
 ];
-const MAIS_APARELHOS = Math.max(...Object.values(APARELHOS_DO_NIVEL));
 
 const forte = (s: string) => <b className="font-semibold text-white">{s}</b>;
 type Explicacao = { titulo: string; icone: string; texto: React.ReactNode };
@@ -100,23 +101,9 @@ function Duvidas() {
 
 const pedirEntrada = (nivel: NivelId) => abrirJanela("entrar", "", `Entre na sua conta para assinar o ${NOME_NIVEL[nivel]}.`);
 
-/** Um celular por aparelho do maior plano; os que o plano marcado dá ficam acesos. */
-function Aparelhos({ quantos }: { quantos: number }) {
-  return (
-    <div aria-hidden="true" className="flex gap-1.5">
-      {Array.from({ length: MAIS_APARELHOS }, (_, i) => (
-        <svg key={i} viewBox="0 0 14 22" className={`h-7 w-auto transition-colors duration-300 xl:[@media(min-height:900px)]:h-10 ${i < quantos ? "text-ouro-forte" : "text-white/15"}`}>
-          <rect x="1" y="1" width="12" height="20" rx="2.5" fill="currentColor" fillOpacity={i < quantos ? 0.2 : 0} stroke="currentColor" strokeWidth="1.5" />
-          <path d="M5.5 18h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-      ))}
-    </div>
-  );
-}
-
 function Item({ children }: { children: React.ReactNode }) {
   return (
-    <li className="flex items-center gap-3 border-t border-white/10 py-2 lg:[@media(max-height:800px)]:py-1.5">
+    <li className="flex items-center gap-3 border-t border-white/10 py-2 lg:py-1.5 lg:[@media(max-height:800px)]:py-1">
       <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-ouro" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 4.8" /></svg>
       <span>{children}</span>
     </li>
@@ -208,14 +195,15 @@ function Planos({ nivel: marcado, modoTeste }: { nivel: NivelId; modoTeste: bool
     <main className="flex min-h-dvh w-full flex-col gap-6 px-5 pb-4 pt-32 text-white [overflow-anchor:none] lg:gap-4 lg:px-[3vw] lg:pt-[5.5rem]">
       <h1 className="sr-only">Planos do MacroForge</h1>
       <div className="flex flex-1 flex-col gap-6 lg:grid lg:grid-rows-2 lg:gap-4">
-      <div ref={lista} role="radiogroup" aria-label="Escolha o plano" className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_3fr] lg:grid-rows-3 lg:gap-x-8 lg:gap-y-3">
+      <div className={`grid grid-cols-1 gap-6 lg:gap-4 ${TEM_COMO_ASSINAR ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]" : ""}`}>
+      <div ref={lista} role="radiogroup" aria-label="Escolha o plano" className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_3fr] lg:grid-rows-3 lg:gap-x-6 lg:gap-y-3">
         {NIVEIS.map((n, k) => (
           <label
             key={n}
             data-plano={n}
             data-surge
             style={{ order: k * 2, "--ordem": k } as React.CSSProperties}
-            className={`relative flex cursor-pointer items-center justify-between gap-4 rounded-xl border px-5 py-4 transition-colors duration-300 lg:py-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ouro-forte lg:px-7 ${
+            className={`relative flex cursor-pointer items-center justify-between gap-4 rounded-xl border px-5 py-4 transition-colors duration-300 lg:py-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-ouro-forte lg:px-5 ${
               n === marcado ? "border-ouro bg-[#1d1a10]/95" : "border-linha bg-carta/90 hover:border-ouro/50"
             }`}
           >
@@ -236,7 +224,7 @@ function Planos({ nivel: marcado, modoTeste }: { nivel: NivelId; modoTeste: bool
           aria-label={`Plano ${NOME_NIVEL[marcado]}`}
           data-surge
           style={{ order: posicao * 2 + 1, "--ordem": 3, "--linha": posicao } as React.CSSProperties}
-          className="comentario relative rounded-2xl border border-ouro/70 bg-carta p-5 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:px-7 lg:py-5 lg:[@media(max-height:800px)]:py-3.5"
+          className="comentario relative rounded-2xl border border-ouro/70 bg-carta p-5 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:px-6 lg:py-5 lg:[@media(max-height:800px)]:py-3.5"
         >
           <div key={marcado} className="troca-plano flex h-full flex-col gap-4 lg:[@media(max-height:800px)]:gap-2.5">
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
@@ -246,9 +234,10 @@ function Planos({ nivel: marcado, modoTeste }: { nivel: NivelId; modoTeste: bool
                   Cada aparelho sai por {forte(`R$ ${formatarPreco(precoNivel(marcado) / aparelhos)}`)} por mês.
                 </p>
               </div>
-              <Aparelhos quantos={aparelhos} />
+              {/* com o vídeo ao lado, em tela baixa os celulares cairiam para outra linha e a página passaria da tela */}
+              <div className={TEM_COMO_ASSINAR ? "lg:[@media(max-height:800px)]:hidden" : ""}><AparelhosAcesos quantos={aparelhos} /></div>
             </div>
-            <ul className="grid flex-1 grid-cols-1 text-[.95rem] lg:grid-cols-2 lg:gap-x-8 lg:text-sm text-[#c9ced6] xl:[@media(min-height:900px)]:text-lg">
+            <ul className={`grid flex-1 grid-cols-1 text-[.95rem] text-[#c9ced6] lg:text-sm ${TEM_COMO_ASSINAR ? "xl:[@media(min-height:900px)]:text-base xl:[@media(min-height:1080px)]:text-lg" : "lg:grid-cols-2 lg:gap-x-8 xl:[@media(min-height:900px)]:text-lg"}`}>
               <Item>{forte(`${aparelhos} aparelhos`)} ao mesmo tempo</Item>
               {ITENS.map((texto) => <Item key={texto}>{texto}</Item>)}
             </ul>
@@ -262,6 +251,8 @@ function Planos({ nivel: marcado, modoTeste }: { nivel: NivelId; modoTeste: bool
             )}
           </div>
         </section>
+      </div>
+      {TEM_COMO_ASSINAR && <ComoAssinar />}
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-4">

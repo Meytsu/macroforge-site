@@ -4,14 +4,19 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useRef } from "react";
 
-type Nome = "entrar" | "cadastro";
-type Pedido = { nome: Nome; email: string; aviso?: string };
+type Nome = "entrar" | "cadastro" | "dados" | "senha" | "meus-planos";
+type Pedido = { nome: Nome | null; email: string; aviso?: string };
 const EVENTO = "mf-janela";
 const SAIDA_MS = 220; // a mesma duração do [data-saindo] no globals.css
 
 /** Abre a janela por cima da página atual, com o e-mail já escrito se houver. `aviso` diz por que ela abriu. */
 export function abrirJanela(nome: Nome, email = "", aviso = "") {
   window.dispatchEvent(new CustomEvent<Pedido>(EVENTO, { detail: { nome, email, aviso } }));
+}
+
+/** Fecha, animada, a janela que estiver aberta. */
+export function fecharJanelas() {
+  window.dispatchEvent(new CustomEvent<Pedido>(EVENTO, { detail: { nome: null, email: "" } }));
 }
 
 export function BotaoJanela({ nome, email, children, className = "text-amber-500 hover:underline", ancora = false }: {
@@ -61,12 +66,12 @@ function ancorar(balao: HTMLDialogElement, nome: Nome) {
 }
 
 /**
- * A moldura das janelas de entrar e de criar conta (ficam no layout). Abre pelo evento acima ou pelo endereço
+ * A moldura das janelas da conta (ficam no layout). Abre pelo evento acima ou pelo endereço
  * `/?entrar` e `/?cadastro`, para onde vão os endereços antigos /login e /cadastro (next.config.ts) — o app e o PC
  * ainda abrem /cadastro. Com `balao`, em vez do centro ela sai de baixo do botão, como um balão de comentário. Fecha no X, no Esc, ao clicar fora, ao mudar de página ou quando a outra abre.
  */
-export default function Janela({ nome, titulo, balao = false, aoAbrir, aoFechar, children }: {
-  nome: Nome; titulo: string; balao?: boolean; aoAbrir: (email: string, aviso: string) => void; aoFechar?: () => void; children: React.ReactNode;
+export default function Janela({ nome, titulo, balao = false, semEscudo = false, larga = false, aoAbrir, aoFechar, children }: {
+  nome: Nome; titulo: string; balao?: boolean; semEscudo?: boolean; larga?: boolean; aoAbrir: (email: string, aviso: string) => void; aoFechar?: () => void; children: React.ReactNode;
 }) {
   const janela = useRef<HTMLDialogElement>(null);
   const saindo = useRef<number>(undefined);
@@ -87,6 +92,7 @@ export default function Janela({ nome, titulo, balao = false, aoAbrir, aoFechar,
   }
 
   const atender = useEffectEvent((pedido: Pedido) => {
+    if (pedido.nome === null) { fechar(); return; }
     if (pedido.nome !== nome) { janela.current?.close(); return; }
     cancelarSaida();
     if (!janela.current?.open) janela.current?.showModal();
@@ -126,15 +132,15 @@ export default function Janela({ nome, titulo, balao = false, aoAbrir, aoFechar,
       onCancel={(e) => { e.preventDefault(); fechar(); }}
       onClose={() => { cancelarSaida(); aoFechar?.(); }}
       className={`rounded-2xl border border-ouro/70 bg-carta p-0 text-white shadow-2xl ${
-        balao ? "balao w-[min(92vw,20rem)] backdrop:bg-black/35" : "janela-surge m-auto w-[min(92vw,25rem)] backdrop:bg-black/75"
+        balao ? "balao w-[min(92vw,20rem)] backdrop:bg-black/35" : `janela-surge m-auto ${larga ? "w-[min(92vw,34rem)]" : "w-[min(92vw,25rem)]"} backdrop:bg-black/75`
       }`}
     >
       <div className={`relative ${balao ? "max-h-[calc(100dvh-var(--topo)-0.75rem)] overflow-y-auto p-5" : "p-6"}`}>
         <button type="button" aria-label="Fechar" onClick={fechar} className="absolute right-2.5 top-2.5 grid h-9 w-9 cursor-pointer place-items-center rounded-lg text-apagado hover:bg-white/10 hover:text-white">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
-        {!balao && <Image src="/escudo.webp" alt="" width={222} height={256} className="mx-auto h-16 w-auto" />}
-        <h2 id={`titulo-${nome}`} className={balao ? "text-lg font-semibold" : "mt-3 text-center text-xl font-bold"}>{titulo}</h2>
+        {!balao && !semEscudo && <Image src="/escudo.webp" alt="" width={222} height={256} className="mx-auto h-16 w-auto" />}
+        <h2 id={`titulo-${nome}`} className={balao || semEscudo ? "pr-8 text-lg font-semibold" : "mt-3 text-center text-xl font-bold"}>{titulo}</h2>
         {children}
       </div>
     </dialog>

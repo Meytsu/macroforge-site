@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { VIDEOS } from "../lib/videos";
+import JanelaVideo from "./JanelaVideo";
 import Quadro from "./Quadro";
 import { useRodizio } from "./useRodizio";
 
@@ -13,21 +14,15 @@ const DESLIZA = "transition-[translate,opacity,visibility] duration-700 ease-[cu
  */
 export default function VideosPassando() {
   const [aberto, setAberto] = useState(false);
-  const janela = useRef<HTMLDialogElement>(null);
   const { atual, setAtual, eventos } = useRodizio(VIDEOS.length, 6000, aberto);
   const video = VIDEOS[atual];
-
-  function assistir() {
-    setAberto(true);
-    janela.current?.showModal();
-  }
 
   return (
     <Quadro titulo="Vídeos" link={{ href: "/videos", texto: "Ver todos", descricao: "Ver todos os vídeos" }} {...eventos}>
       <div className="flex h-full flex-col gap-4 sm:flex-row sm:gap-5">
         <button
           type="button"
-          onClick={assistir}
+          onClick={() => setAberto(true)}
           aria-label={`Assistir: ${video.titulo}`}
           className="group relative aspect-video w-full shrink-0 cursor-pointer self-center overflow-hidden rounded-lg border border-linha bg-black sm:w-[52%] lg:w-[max(12rem,min(52%,calc((100dvh-40.5rem)*16/9)))]"
         >
@@ -65,27 +60,7 @@ export default function VideosPassando() {
         </div>
       </div>
 
-      <dialog
-        ref={janela}
-        aria-label={`Vídeo: ${video.titulo}`}
-        onClose={() => setAberto(false)}
-        onClick={(e) => { if (e.target === e.currentTarget) janela.current?.close(); }}
-        className="m-auto w-[min(92vw,calc(82dvh*16/9))] max-w-none bg-transparent p-1 text-white backdrop:bg-black/80"
-      >
-        <div className="mb-2 flex items-center justify-between">
-          <p className="font-semibold">{video.titulo}</p>
-          <button type="button" onClick={() => janela.current?.close()} className="cursor-pointer rounded-lg border border-linha bg-carta px-4 py-1.5 text-sm hover:border-ouro">Fechar</button>
-        </div>
-        {aberto && (
-          <iframe
-            className="aspect-video w-full rounded-xl border border-linha bg-black"
-            src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`}
-            title={`MacroForge: ${video.titulo}`}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-          />
-        )}
-      </dialog>
+      <JanelaVideo video={video} aberto={aberto} aoFechar={() => setAberto(false)} />
     </Quadro>
   );
 }
