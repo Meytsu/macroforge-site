@@ -44,7 +44,8 @@ export async function POST(req: NextRequest) {
           pais: pais || null,
           estado: estado || null,
           cidade: cidade || null,
-          codigo_pais: codigo_pais || null,
+          // a tela não manda este campo: sem ele no pedido, o que está no banco fica (antes virava nulo a cada edição)
+          ...(codigo_pais ? { codigo_pais } : {}),
         }),
       }
     );

@@ -93,7 +93,7 @@ export default function Termos() {
           <section>
             <h2 className="text-lg font-bold text-white mb-2">7. Pagamento, arrependimento e reembolso</h2>
             <ul className="list-disc pl-6 space-y-1">
-              <li>7.1. Os pagamentos são processados pelo Mercado Pago (PIX, cartão de crédito e boleto) e/ou pelo Google Play, conforme o canal de compra;</li>
+              <li>7.1. Os pagamentos são processados pelo Mercado Pago (PIX e cartão de crédito) e/ou pelo Google Play, conforme o canal de compra;</li>
               <li>7.2. <strong>Direito de arrependimento (CDC, art. 49):</strong> por se tratar de contratação à distância, você pode desistir da compra em até 7 (sete) dias corridos a contar da contratação, com devolução integral do valor pago;</li>
               <li>7.3. <strong>Garantia de satisfação:</strong> independentemente do arrependimento, oferecemos reembolso integral em até 7 dias caso você não esteja satisfeito;</li>
               <li>7.4. Compras realizadas pela Google Play seguem também as políticas de reembolso da própria Google.</li>
