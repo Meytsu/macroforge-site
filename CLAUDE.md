@@ -20,11 +20,11 @@ macroforge/site/CLAUDE.md  ← este (Next.js)  — commit no repo macroforge-sit
 
 Site Next.js do MacroForge:
 - **Landing page** (`/`)
-- **Cadastro** (`/cadastro`) — nome + email + senha (bcrypt)
-- **Login** (`/login`) — sessão em sessionStorage
+- **Cadastro e login** — janelas por cima da página (`components/Janela.tsx`), não páginas. `/cadastro` e `/login` só redirecionam para `/?cadastro` e `/?entrar` (o app e o PC ainda abrem `/cadastro`: não tirar do `next.config.ts`)
 - **Recuperação de senha** (`/recuperar`) — 3 etapas com código de **8 caracteres** via Resend
-- **Painel do cliente** (`/painel`) — licenças ativas, device_id, dados pessoais
-- **Planos** (`/planos`) — 3 cards (mensal/trimestral/semestral)
+- **Painel do cliente** (`/painel`) — o plano em uso, aparelhos conectados, dados, downloads; os outros planos numa janela
+- **Planos** (`/planos`) — Pro, Mega e Ultra, só mensal; preço ÚNICO em `lib/precos.ts`
+- **Conteúdo** — `/recursos`, `/videos`, `/pc`, `/changelog` (Novidades), `/faq` (Ajuda)
 - **Páginas de retorno** (`/sucesso`, `/falha`, `/pendente`) — pós-pagamento
 - **API routes** (`/api/*`) — checkout MP, webhook, login, registro, recuperação, reset-device, etc.
 
@@ -82,6 +82,7 @@ SUPABASE_SERVICE_KEY=<segredo — SERVICE_ROLE key do Supabase>
 MP_ACCESS_TOKEN=<token do Mercado Pago>
 RESEND_API_KEY=<api key do Resend>
 NEXT_PUBLIC_SITE_URL=http://localhost:3000  # fallback se faltar
+AUTH_JWT_SECRET=<assina o crachá do login; para testar local, qualquer valor aleatório>
 ```
 
 **Onde cada uma é usada:**
@@ -109,7 +110,7 @@ npm run lint           # ESLint
 ## Pontos de atenção / pegadinhas
 
 ### 1. Sessão em sessionStorage (não persiste)
-A sessão é guardada em `sessionStorage` (some quando fecha a aba). Decisão: ADR-MF-SITE-002. UX trade-off conhecido.
+A sessão é guardada em `sessionStorage` (some quando fecha a aba). Ler e gravar só por `app/lib/sessao.ts`: o menu, o painel e as janelas se atualizam juntos. Decisão: ADR-MF-SITE-002. UX trade-off conhecido.
 
 ### 2. Resend COM domínio próprio — envia pra qualquer destinatário ✅
 
@@ -162,15 +163,15 @@ site/
 ├── app/
 │   ├── page.tsx                 ← landing
 │   ├── layout.tsx               ← layout raiz
-│   ├── cadastro/page.tsx
-│   ├── login/page.tsx
 │   ├── recuperar/page.tsx
 │   ├── painel/page.tsx
 │   ├── planos/page.tsx
 │   ├── sucesso/page.tsx
 │   ├── falha/page.tsx
 │   ├── pendente/page.tsx
-│   ├── components/              ← Header, CheckoutButton, CountrySelect, etc.
+│   ├── recursos/ videos/ pc/ changelog/ faq/   ← conteúdo
+│   ├── lib/                     ← precos, sessao, licencas, videos, novidades, pc, app-versoes
+│   ├── components/              ← Header, MenuDaConta, Janela*, Quadro, Rodape, etc.
 │   └── api/
 │       ├── login/route.ts
 │       ├── registro/route.ts
