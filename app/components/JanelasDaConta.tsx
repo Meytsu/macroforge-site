@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { estaNaFila, formatarData, nomeDoPlano, separarPlanos, textoAparelhos, textoOrigem, vigente, type Licenca } from "@/app/lib/licencas";
-import { gravarSessao, lerSessao, useSessao } from "@/app/lib/sessao";
-import Janela, { BOTAO, CAMPO, CampoSenha, fecharJanelas } from "./Janela";
+import { gravarSessao, lerSessao, PEDIR_CONFIRMACAO, useSessao } from "@/app/lib/sessao";
+import ConfirmarCodigo from "./ConfirmarCodigo";
+import Janela, { BOTAO, CAMPO, CampoSenha, abrirJanela, fecharJanelas } from "./Janela";
 
 // As janelas de quem já entrou: dados, senha e todos os planos. Ficam no layout: o menu do nome abre em qualquer página.
 
@@ -281,6 +282,41 @@ function JanelaMeusPlanos() {
   );
 }
 
+/** Quem criou a conta e fechou a janela do código volta a ele por aqui (botão do topo e menu do nome). Também abre sozinha a cada entrada na conta. */
+const DIAS_PARA_CONFIRMAR = 10; // a faxina apaga depois disso: HORAS em api/faxina/route.ts
+function JanelaConfirmar() {
+  const sessao = useSessao();
+  const [aberta, setAberta] = useState(false);
+  const cadastro = sessao?.cliente.data_cadastro;
+  // quem já teve licença não é apagado pela faxina: sem prazo
+  const prazo = cadastro && !sessao.licencas.length ? formatarData(new Date(new Date(cadastro).getTime() + DIAS_PARA_CONFIRMAR * 86_400_000).toISOString()) : "";
+
+  useEffect(() => {
+    if (!sessionStorage.getItem(PEDIR_CONFIRMACAO)) return;
+    const t = setTimeout(() => { sessionStorage.removeItem(PEDIR_CONFIRMACAO); abrirJanela("confirmar"); }, 300);
+    return () => clearTimeout(t);
+  }, []);
+
+  async function jaConfirmou() {
+    const res = await fetch("/api/painel", { headers: { Authorization: `Bearer ${lerSessao()?.token}` } });
+    return res.ok && (await res.json()).cliente?.email_confirmado === true;
+  }
+
+  return (
+    <Janela nome="confirmar" titulo="Confirme seu e-mail" aoAbrir={() => setAberta(true)} aoFechar={() => setAberta(false)}>
+      {aberta && sessao && (
+        <ConfirmarCodigo
+          id="conta-codigo" email={sessao.cliente.email} jaConfirmou={jaConfirmou} aoConfirmar={fecharJanelas}
+        >
+          <p className="border-t border-linha pt-3 text-center text-xs text-apagado">
+            O teste grátis só libera depois da confirmação.{prazo && <> Sem ela, a conta é removida depois de <b className="font-semibold text-white">{prazo}</b>.</>}
+          </p>
+        </ConfirmarCodigo>
+      )}
+    </Janela>
+  );
+}
+
 export default function JanelasDaConta() {
-  return <><JanelaDados /><JanelaSenha /><JanelaMeusPlanos /></>;
+  return <><JanelaDados /><JanelaSenha /><JanelaMeusPlanos /><JanelaConfirmar /></>;
 }

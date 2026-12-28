@@ -198,3 +198,28 @@ body::before {
   background: var(--color-carta); border: solid rgb(212 160 23 / .7); border-width: 1px 0 0 1px; border-top-left-radius: 3px;
 }
 @media (prefers-reduced-motion: reduce) { .menu-conta, .menu-conta[data-aberto] { scale: 1; transition: none; } }
+
+/* "Confirme seu e-mail", no topo: surge quando a janela do código fecha (escondido com ela aberta, a animação recomeça
+   ao voltar), com um feixe de luz que corre pela borda e atravessa o botão */
+@property --giro { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.feixe { position: relative; overflow: hidden; background: rgb(212 160 23 / .14); box-shadow: 0 0 14px rgb(229 181 33 / .35); transition: background-color .25s; }
+.feixe:hover { background: rgb(212 160 23 / .3); }
+body:has(:is(#janela-confirmar, #janela-cadastro)[open]:not([data-saindo])) .feixe { display: none; }
+.feixe::before {
+  content: ""; position: absolute; inset: 0; padding: 2px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--giro), rgb(212 160 23 / .55) 0 62%, #fff3c4 82%, #fff 88%, rgb(212 160 23 / .55) 94%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.feixe::after {
+  content: ""; position: absolute; inset: 0; translate: -110% 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 243 196 / .6) 50%, transparent 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feixe { animation: surge-feixe .6s cubic-bezier(.2, 1.4, .4, 1) .35s backwards, pulsa-feixe 2.4s ease-in-out 1s infinite; }
+  .feixe::before { animation: gira-feixe 2.4s linear infinite; }
+  .feixe::after { animation: cruza-feixe 2.4s ease-in-out 1s infinite; }
+}
+@keyframes surge-feixe { from { opacity: 0; transform: translateY(-14px) scale(.5); } }
+@keyframes pulsa-feixe { 50% { box-shadow: 0 0 26px rgb(229 181 33 / .75); } }
+@keyframes gira-feixe { to { --giro: 360deg; } }
+@keyframes cruza-feixe { 45%, 100% { translate: 110% 0; } }

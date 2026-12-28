@@ -11,6 +11,8 @@ export interface Cliente {
   pais: string | null;
   estado: string | null;
   cidade: string | null;
+  email_confirmado?: boolean;
+  data_cadastro?: string;
 }
 
 export interface Sessao {
@@ -46,6 +48,12 @@ export function gravarSessao(mudancas: Partial<Sessao>) {
   sessionStorage.setItem(CHAVE, JSON.stringify({ ...lerSessao(), ...mudancas }));
   window.dispatchEvent(new Event(MUDOU));
 }
+
+/** Só com o `false` do banco: sessão antiga, sem o campo, não acusa ninguém. */
+export const faltaConfirmar = (s: Sessao | null | undefined) => s?.cliente.email_confirmado === false;
+
+/** Recado de quem acabou de entrar sem o e-mail confirmado: a página seguinte abre a janela do código, uma vez. */
+export const PEDIR_CONFIRMACAO = "mf-pedir-confirmacao";
 
 export function sairDaConta() {
   sessionStorage.removeItem(CHAVE);

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useRef } from "react";
 
-type Nome = "entrar" | "cadastro" | "dados" | "senha" | "meus-planos";
+type Nome = "entrar" | "cadastro" | "dados" | "senha" | "meus-planos" | "confirmar";
 type Pedido = { nome: Nome | null; email: string; aviso?: string };
 const EVENTO = "mf-janela";
 const SAIDA_MS = 220; // a mesma duração do [data-saindo] no globals.css

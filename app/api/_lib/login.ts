@@ -145,7 +145,7 @@ export async function conferirLogin(emailDigitado: unknown, senha: unknown): Pro
   }
 
   // Busca o cliente
-  const clientes = await clientesPorEmail<ClienteLogin>(emailDigitado, "id,nome,whatsapp,pais,estado,cidade,senha_hash");
+  const clientes = await clientesPorEmail<ClienteLogin>(emailDigitado, "id,nome,whatsapp,pais,estado,cidade,email_confirmado,data_cadastro,senha_hash");
 
   if (clientes.length === 0) {
     await registrarTentativa(email, false);

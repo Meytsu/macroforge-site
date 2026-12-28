@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
 
     // Busca cliente pelo ID DO CRACHA (verificado), não por e-mail do parâmetro.
     const clienteRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/clientes?id=eq.${encodeURIComponent(clienteId)}&select=id,nome,email,whatsapp,pais,estado,cidade`,
+      `${SUPABASE_URL}/rest/v1/clientes?id=eq.${encodeURIComponent(clienteId)}&select=id,nome,email,whatsapp,pais,estado,cidade,email_confirmado,data_cadastro`,
       { headers }
     );
     const clientes = await clienteRes.json();

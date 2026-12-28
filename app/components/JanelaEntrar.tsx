@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { faltaConfirmar, PEDIR_CONFIRMACAO } from "@/app/lib/sessao";
 import Janela, { BOTAO, BotaoJanela, CAMPO, CampoSenha, seguirParaConta } from "./Janela";
 
 export default function JanelaEntrar() {
@@ -31,6 +32,7 @@ export default function JanelaEntrar() {
         return;
       }
       sessionStorage.setItem("macroforge_session", JSON.stringify(data));
+      if (faltaConfirmar(data)) sessionStorage.setItem(PEDIR_CONFIRMACAO, "1");
       seguirParaConta();
     } catch {
       setErro("Erro ao conectar. Tente novamente.");

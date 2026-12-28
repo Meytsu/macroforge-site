@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { gravarSessao } from "@/app/lib/sessao";
+import ConfirmarCodigo from "./ConfirmarCodigo";
 import Janela, { BOTAO, BotaoJanela, CAMPO, CampoSenha, seguirParaConta } from "./Janela";
 
 // Cadastro em 2 etapas (ISSUE-MF-133).
@@ -11,20 +13,14 @@ import Janela, { BOTAO, BotaoJanela, CAMPO, CampoSenha, seguirParaConta } from "
 //          servidor "já confirmou?": se ele clicar no link no celular, esta tela no
 //          computador percebe e segue sozinha. (Padrão do Steam/Epic, pedido dele.)
 //
-// Fechar a janela na etapa 2 não perde nada: "Criar conta" volta para o código, e o link do e-mail continua valendo.
+// Fechar a janela na etapa 2 não perde nada: o botão "Confirme seu e-mail" surge no topo e abre o código de novo.
 //
-// Não existe "pular". Conta não confirmada é apagada em 5 dias, então um botão de pular
+// Não existe "pular". Conta não confirmada é apagada em 10 dias, então um botão de pular
 // seria um convite pra perder a conta — pior do que o atrito que ele evitaria.
-
-/** De quanto em quanto tempo a etapa 2 pergunta se já confirmou. */
-const INTERVALO_MS = 5000;
-/** Depois disso, para de perguntar. Aba esquecida aberta não fica batendo no servidor pra sempre. */
-const LIMITE_ESPERA_MS = 10 * 60 * 1000;
 
 export default function JanelaCadastro() {
   const campoNome = useRef<HTMLInputElement>(null);
   const campoSenha = useRef<HTMLInputElement>(null);
-  const campoCodigo = useRef<HTMLInputElement>(null);
   const [etapa, setEtapa] = useState<1 | 2>(1);
 
   const [nome, setNome] = useState("");
@@ -39,13 +35,6 @@ export default function JanelaCadastro() {
   // --- etapa 2 ---
   const [pendencia, setPendencia] = useState("");
   const [emailEnviado, setEmailEnviado] = useState(true);
-  const [codigo, setCodigo] = useState("");
-  const [confirmando, setConfirmando] = useState(false);
-  const [erroCodigo, setErroCodigo] = useState("");
-  const [confirmado, setConfirmado] = useState(false);
-  const [reenviando, setReenviando] = useState(false);
-  const [avisoReenvio, setAvisoReenvio] = useState("");
-  const inicioEspera = useRef<number>(0);
 
   function validarSenha(s: string) {
     setSenha(s);
@@ -103,7 +92,7 @@ export default function JanelaCadastro() {
       });
       const loginData = await loginRes.json();
       if (loginData.cliente) {
-        sessionStorage.setItem("macroforge_session", JSON.stringify(loginData));
+        gravarSessao(loginData); // avisa o menu do topo: fechar a janela agora já mostra a conta aberta
       }
 
       // Sem pendência = não há o que confirmar (conta que já veio de um pagamento, por
@@ -115,7 +104,6 @@ export default function JanelaCadastro() {
 
       setPendencia(data.pendencia);
       setEmailEnviado(data.emailEnviado !== false);
-      inicioEspera.current = Date.now();
       setEtapa(2);
       setLoading(false);
     } catch {
@@ -124,79 +112,10 @@ export default function JanelaCadastro() {
     }
   }
 
-  // Pergunta ao servidor se já confirmou. É o que faz a etapa 2 fechar sozinha quando o
-  // link é aberto em OUTRO aparelho — esta aba não tem como saber por conta própria.
-  useEffect(() => {
-    if (etapa !== 2 || !pendencia || confirmado) return;
-
-    const t = setInterval(async () => {
-      if (Date.now() - inicioEspera.current > LIMITE_ESPERA_MS) {
-        clearInterval(t);
-        return;
-      }
-      try {
-        const res = await fetch(`/api/confirmar-email?pendencia=${encodeURIComponent(pendencia)}`);
-        const data = await res.json();
-        if (data.confirmado) {
-          setConfirmado(true);
-          clearInterval(t);
-          setTimeout(seguirParaConta, 1200);
-        }
-      } catch { /* rede oscilou; a próxima rodada tenta de novo */ }
-    }, INTERVALO_MS);
-
-    return () => clearInterval(t);
-  }, [etapa, pendencia, confirmado]);
-
-  useEffect(() => { if (etapa === 2) campoCodigo.current?.focus(); }, [etapa]);
-
-  async function handleConfirmar(e: React.FormEvent) {
-    e.preventDefault();
-    const limpo = codigo.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-    if (limpo.length !== 8) { setErroCodigo("O código tem 8 caracteres"); return; }
-
-    setConfirmando(true);
-    setErroCodigo("");
-    try {
-      const res = await fetch("/api/confirmar-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ codigo: limpo }),
-      });
-      const data = await res.json();
-      if (data.ok) {
-        setConfirmado(true);
-        setTimeout(seguirParaConta, 1200);
-        return;
-      }
-      setErroCodigo(data.error || "Código inválido");
-    } catch {
-      setErroCodigo("Erro ao conectar. Tente novamente.");
-    }
-    setConfirmando(false);
-  }
-
-  async function handleReenviar() {
-    setReenviando(true);
-    setAvisoReenvio("");
-    try {
-      const res = await fetch("/api/reenviar-confirmacao", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json();
-      if (data.pendencia) setPendencia(data.pendencia);
-      setAvisoReenvio(
-        data.error ? data.error :
-        data.emailEnviado === false ? "Não conseguimos enviar agora. Tente de novo em instantes." :
-        "E-mail reenviado."
-      );
-      if (!data.error) { setEmailEnviado(true); inicioEspera.current = Date.now(); }
-    } catch {
-      setAvisoReenvio("Erro ao conectar.");
-    }
-    setReenviando(false);
+  // É o que faz a etapa 2 fechar sozinha quando o link é aberto em OUTRO aparelho.
+  async function jaConfirmou() {
+    const res = await fetch(`/api/confirmar-email?pendencia=${encodeURIComponent(pendencia)}`);
+    return (await res.json()).confirmado === true;
   }
 
   const emailPronto = email.includes("@") && emailStatus !== "exists";
@@ -206,12 +125,11 @@ export default function JanelaCadastro() {
       nome="cadastro"
       titulo={etapa === 1 ? "Crie sua conta grátis" : "Confirme seu e-mail"}
       aoAbrir={(recebido) => {
-        if (etapa === 2) { campoCodigo.current?.focus(); return; }
         setError("");
         if (recebido) { setEmail(recebido); checkEmail(recebido); }
         (nome ? campoSenha : campoNome).current?.focus();
       }}
-      aoFechar={() => { if (!loading) validarSenha(""); setShowSenha(false); }}
+      aoFechar={() => { if (!loading) validarSenha(""); setShowSenha(false); setEtapa(1); }}
     >
       {etapa === 1 ? (
         <>
@@ -258,44 +176,14 @@ export default function JanelaCadastro() {
             Já tem uma conta? <BotaoJanela nome="entrar" email={email}>Entrar</BotaoJanela>
           </p>
         </>
-      ) : confirmado ? (
-        <div role="status" className="py-6 text-center">
-          <p className="mb-1 text-lg font-bold text-green-400">E-mail confirmado!</p>
-          <p className="text-sm text-apagado">Abrindo a sua conta...</p>
-        </div>
       ) : (
-        <form onSubmit={handleConfirmar} className="mt-4 space-y-4">
-          <p className="text-center text-sm text-apagado">
-            Enviamos um e-mail para <span className="break-all text-white">{email}</span>. Clique no botão da mensagem ou
-            digite o código abaixo.
-          </p>
-          {!emailEnviado && (
-            <p className="rounded-lg border border-ouro/40 bg-ouro/10 p-2 text-center text-sm text-ouro-forte">
-              Não conseguimos enviar o e-mail agora. Use o botão de reenviar.
-            </p>
-          )}
-          <div>
-            <label htmlFor="cadastro-codigo" className="mb-1 block text-sm text-apagado">Código de 8 caracteres</label>
-            <input
-              ref={campoCodigo} id="cadastro-codigo" type="text" autoComplete="one-time-code" autoCapitalize="characters" placeholder="XXXXXXXX" maxLength={12} value={codigo}
-              onChange={(e) => { setCodigo(e.target.value.toUpperCase()); setErroCodigo(""); }}
-              className={`${CAMPO} text-center font-mono text-xl tracking-[0.3em]`}
-            />
-          </div>
-          {erroCodigo && <p role="alert" className="text-center text-sm text-red-400">{erroCodigo}</p>}
-          <button type="submit" disabled={confirmando} className={BOTAO}>{confirmando ? "Confirmando..." : "Confirmar"}</button>
-          <div className="text-center text-sm">
-            <button type="button" onClick={handleReenviar} disabled={reenviando} className="cursor-pointer text-ouro-forte hover:underline disabled:opacity-60">
-              {reenviando ? "Reenviando..." : "Não recebi o e-mail. Reenviar"}
-            </button>
-            {avisoReenvio && <p role="status" className="mt-2 text-apagado">{avisoReenvio}</p>}
-          </div>
+        <ConfirmarCodigo id="cadastro-codigo" email={email} enviado={emailEnviado} jaConfirmou={jaConfirmou} aoReenviar={setPendencia} aoConfirmar={seguirParaConta}>
           {/* Aviso honesto, e não ameaça: sem ele, quem fechar não faz ideia de que a conta tem prazo.
               Ver mf_faxina_nao_confirmados (240 h). */}
           <p className="border-t border-linha pt-3 text-center text-xs text-apagado">
             Contas não confirmadas em 10 dias são removidas. O teste grátis só libera depois da confirmação.
           </p>
-        </form>
+        </ConfirmarCodigo>
       )}
     </Janela>
   );

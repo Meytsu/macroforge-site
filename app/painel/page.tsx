@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { aparelhosDe, diasRestantes, formatarData, nomeDoPlano, separarPlanos, textoAparelhos, textoOrigem, type Licenca } from "@/app/lib/licencas";
 import { URL_INSTALADOR_PC } from "@/app/lib/pc";
 import { URL_PLAY_STORE } from "@/app/lib/precos";
-import { gravarSessao, lerSessao, useSessao, type Cliente } from "@/app/lib/sessao";
+import { faltaConfirmar, gravarSessao, lerSessao, useSessao, type Cliente } from "@/app/lib/sessao";
 import AparelhosAcesos from "../components/AparelhosAcesos";
 import { IconeAndroid, IconeWindows } from "../components/Icones";
 import { abrirJanela } from "../components/Janela";
@@ -48,7 +48,7 @@ export default function PainelPage() {
     <main className="flex min-h-dvh w-full flex-col gap-6 px-5 pb-4 pt-32 text-white lg:h-dvh lg:min-h-[38rem] lg:gap-4 lg:px-[3vw] lg:pt-[5.5rem]">
       <h1 className="sr-only">Minha conta</h1>
       <div className="grid flex-1 grid-cols-1 content-start gap-6 lg:min-h-0 lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)_auto] lg:content-stretch lg:gap-4">
-        <SeuPlano licencas={sessao.licencas} />
+        <SeuPlano licencas={sessao.licencas} confirmar={faltaConfirmar(sessao)} />
         <AparelhosConectados token={token} />
         <SeusDados cliente={sessao.cliente} />
         <Quadro titulo="Baixar" className="flex flex-col justify-between gap-3" style={ordem(3)}>
@@ -68,7 +68,7 @@ export default function PainelPage() {
   );
 }
 
-function SeuPlano({ licencas }: { licencas: Licenca[] }) {
+function SeuPlano({ licencas, confirmar }: { licencas: Licenca[]; confirmar: boolean }) {
   const { emUso, cobertos, naFila } = separarPlanos(licencas);
   const dias = emUso ? diasRestantes(emUso) : 0;
   const origem = emUso && textoOrigem(emUso);
@@ -120,7 +120,7 @@ function SeuPlano({ licencas }: { licencas: Licenca[] }) {
           <p className="text-[#c9ced6]">
             {proximo
               ? `O ${nomeDoPlano(proximo)} começa sozinho em ${formatarData(proximo.data_inicio!)}.`
-              : licencas.length ? "Escolha um plano para voltar a usar." : "Entre no app com esta conta e ative 3 dias grátis."}
+              : licencas.length ? "Escolha um plano para voltar a usar." : confirmar ? "Confirme seu e-mail para liberar os 3 dias grátis." : "Entre no app com esta conta e ative 3 dias grátis."}
           </p>
         </div>
       )}
