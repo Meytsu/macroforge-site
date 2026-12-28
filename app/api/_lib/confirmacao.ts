@@ -132,20 +132,20 @@ export async function criarConfirmacao(
             <a href="${link}" style="display: inline-block; background: #D4A017; color: #0D1117; font-weight: bold; text-decoration: none; padding: 14px 28px; border-radius: 10px; font-size: 15px;">Confirmar meu e-mail</a>
           </div>
 
-          <p style="color: #8B949E; text-align: center; font-size: 13px; margin-bottom: 8px;">Se o botao nao funcionar, digite este codigo no site:</p>
+          <p style="color: #8B949E; text-align: center; font-size: 13px; margin-bottom: 8px;">Se o botão não funcionar, digite este código no site:</p>
           <div style="background: #161B22; border: 2px solid #D4A017; border-radius: 12px; padding: 20px; text-align: center; margin: 8px 0 20px 0;">
             <span style="font-family: monospace; font-size: 30px; font-weight: bold; color: #D4A017; letter-spacing: 4px;">${codigo}</span>
           </div>
 
-          <p style="color: #8B949E; text-align: center; font-size: 12px;">Valido por ${DIAS_VALIDADE} dias. Contas nao confirmadas sao removidas depois desse prazo.</p>
-          <p style="color: #8B949E; text-align: center; font-size: 12px;">Se nao foi voce, ignore este e-mail.</p>
+          <p style="color: #8B949E; text-align: center; font-size: 12px;">Válido por ${DIAS_VALIDADE} dias. Contas não confirmadas são removidas depois desse prazo.</p>
+          <p style="color: #8B949E; text-align: center; font-size: 12px;">Se não foi você, ignore este e-mail.</p>
           <p style="color: #30363D; text-align: center; font-size: 11px; margin-top: 24px;">MacroForge &copy; 2026</p>
         </div>
       `,
     });
 
     if (erroResend) {
-      console.error("Falha ao enviar e-mail de confirmacao (Resend recusou):", erroResend);
+      console.error("Falha ao enviar e-mail de confirmação (Resend recusou):", erroResend);
       return { pendencia, emailEnviado: false };
     }
 

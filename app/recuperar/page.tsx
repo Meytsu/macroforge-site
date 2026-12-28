@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { BotaoJanela } from "../components/Janela";
 
 export default function RecuperarPage() {
   const router = useRouter();
@@ -26,7 +27,7 @@ export default function RecuperarPage() {
   const senhaOk = senhaValida.tamanho && senhaValida.maiuscula && senhaValida.minuscula && senhaValida.especial && senhaValida.igual;
 
   async function enviarCodigo() {
-    if (!email.includes("@")) { setError("Digite um e-mail valido"); return; }
+    if (!email.includes("@")) { setError("Digite um e-mail válido"); return; }
     setLoading(true);
     setError("");
 
@@ -38,19 +39,19 @@ export default function RecuperarPage() {
       });
       const data = await res.json();
       if (data.ok) {
-        setSucesso("Codigo enviado! Verifique seu e-mail.");
+        setSucesso("Código enviado! Verifique seu e-mail.");
         setEtapa(2);
       } else {
         setError(data.error);
       }
     } catch {
-      setError("Erro de conexao");
+      setError("Erro de conexão");
     }
     setLoading(false);
   }
 
   async function verificarCodigo() {
-    if (codigo.length !== 8) { setError("Digite o codigo de 8 caracteres"); return; }
+    if (codigo.length !== 8) { setError("Digite o código de 8 caracteres"); return; }
     setLoading(true);
     setError("");
 
@@ -68,13 +69,13 @@ export default function RecuperarPage() {
         setError(data.error);
       }
     } catch {
-      setError("Erro de conexao");
+      setError("Erro de conexão");
     }
     setLoading(false);
   }
 
   async function alterarSenha() {
-    if (!senhaOk) { setError("Senha nao atende os requisitos"); return; }
+    if (!senhaOk) { setError("Senha não atende os requisitos"); return; }
     setLoading(true);
     setError("");
 
@@ -87,24 +88,22 @@ export default function RecuperarPage() {
       const data = await res.json();
       if (data.ok) {
         setSucesso("Senha alterada! Redirecionando...");
-        setTimeout(() => router.push("/login"), 2000);
+        setTimeout(() => router.push("/?entrar"), 2000);
       } else {
         setError(data.error);
       }
     } catch {
-      setError("Erro de conexao");
+      setError("Erro de conexão");
     }
     setLoading(false);
   }
 
   return (
-    <main className="min-h-screen bg-[#0D1117] text-white flex items-center justify-center px-4 py-20">
+    <main className="min-h-screen pt-28 pb-8 lg:pt-20 text-white flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <Image src="/icon.png" alt="MacroForge" width={80} height={80} className="mx-auto mb-4" />
-          <h1 className="text-2xl font-bold">
-            Macro<span className="text-amber-500">Forge</span>
-          </h1>
+          <Image src="/escudo.webp" alt="MacroForge" width={222} height={256} className="mx-auto mb-4 h-20 w-auto" />
+          <h1><Image src="/marca.webp" alt="MacroForge" width={961} height={128} className="mx-auto h-8 w-auto" /></h1>
           <p className="text-gray-400 text-sm mt-2">Recuperar senha</p>
         </div>
 
@@ -128,7 +127,7 @@ export default function RecuperarPage() {
           {etapa === 1 && (
             <>
               <p className="text-gray-400 text-sm text-center">
-                Digite o e-mail da sua conta pra receber o codigo de recuperacao.
+                Digite o e-mail da sua conta pra receber o código de recuperação.
               </p>
               <div>
                 <label className="block text-sm text-gray-400 mb-1">E-mail</label>
@@ -143,7 +142,7 @@ export default function RecuperarPage() {
                 className={`w-full py-3 rounded-xl font-bold transition-colors ${
                   loading ? "bg-gray-600" : "bg-amber-500 hover:bg-amber-600 text-black"
                 }`}>
-                {loading ? "Enviando..." : "Enviar codigo"}
+                {loading ? "Enviando..." : "Enviar código"}
               </button>
             </>
           )}
@@ -155,7 +154,7 @@ export default function RecuperarPage() {
                 Enviamos um codigo de 8 caracteres para <span className="text-amber-500">{email}</span>
               </p>
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Codigo</label>
+                <label className="block text-sm text-gray-400 mb-1">Código</label>
                 <input
                   type="text" value={codigo}
                   onChange={e => setCodigo(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8))}
@@ -169,11 +168,11 @@ export default function RecuperarPage() {
                 className={`w-full py-3 rounded-xl font-bold transition-colors ${
                   loading ? "bg-gray-600" : "bg-amber-500 hover:bg-amber-600 text-black"
                 }`}>
-                {loading ? "Verificando..." : "Verificar codigo"}
+                {loading ? "Verificando..." : "Verificar código"}
               </button>
               <button onClick={() => { setEtapa(1); setError(""); setSucesso(""); }}
                 className="w-full text-gray-500 text-sm hover:text-amber-500">
-                Reenviar codigo
+                Reenviar código
               </button>
             </>
           )}
@@ -210,8 +209,8 @@ export default function RecuperarPage() {
               {novaSenha.length > 0 && (
                 <div className="grid grid-cols-2 gap-1 text-xs">
                   <span className={senhaValida.tamanho ? "text-green-400" : "text-gray-500"}>{senhaValida.tamanho ? "\u2713" : "\u2717"} 8+ caracteres</span>
-                  <span className={senhaValida.maiuscula ? "text-green-400" : "text-gray-500"}>{senhaValida.maiuscula ? "\u2713" : "\u2717"} Maiuscula</span>
-                  <span className={senhaValida.minuscula ? "text-green-400" : "text-gray-500"}>{senhaValida.minuscula ? "\u2713" : "\u2717"} Minuscula</span>
+                  <span className={senhaValida.maiuscula ? "text-green-400" : "text-gray-500"}>{senhaValida.maiuscula ? "\u2713" : "\u2717"} Maiúscula</span>
+                  <span className={senhaValida.minuscula ? "text-green-400" : "text-gray-500"}>{senhaValida.minuscula ? "\u2713" : "\u2717"} Minúscula</span>
                   <span className={senhaValida.especial ? "text-green-400" : "text-gray-500"}>{senhaValida.especial ? "\u2713" : "\u2717"} Especial</span>
                   <span className={senhaValida.igual ? "text-green-400" : "text-gray-500"}>{senhaValida.igual ? "\u2713" : "\u2717"} Senhas iguais</span>
                 </div>
@@ -230,7 +229,7 @@ export default function RecuperarPage() {
         </div>
 
         <p className="text-center mt-6 text-gray-500 text-sm">
-          Lembrou a senha? <a href="/login" className="text-amber-500 hover:underline">Voltar pro login</a>
+          Lembrou a senha? <BotaoJanela nome="entrar">Entrar</BotaoJanela>
         </p>
       </div>
     </main>

@@ -131,7 +131,7 @@ export async function conferirLogin(emailDigitado: unknown, senha: unknown): Pro
   // Daqui pra baixo só a forma normalizada: "Fulano@" e "fulano@" são a mesma conta E o mesmo contador de erros.
   const email = normalizarEmail(emailDigitado);
   if (!email.includes("@")) {
-    return { ok: false, motivo: "email_invalido", status: 400, error: "E-mail invalido" };
+    return { ok: false, motivo: "email_invalido", status: 400, error: "E-mail inválido" };
   }
 
   if (!senha || typeof senha !== "string") {
@@ -149,7 +149,7 @@ export async function conferirLogin(emailDigitado: unknown, senha: unknown): Pro
 
   if (clientes.length === 0) {
     await registrarTentativa(email, false);
-    return { ok: false, motivo: "email_nao_encontrado", status: 404, error: "E-mail nao encontrado" };
+    return { ok: false, motivo: "email_nao_encontrado", status: 404, error: "E-mail não encontrado" };
   }
 
   const cliente = clientes[0];

@@ -133,7 +133,7 @@ export default function PainelPage() {
   useEffect(() => {
     if (guardada === undefined) return;
     if (guardada === null) {
-      router.push("/login");
+      router.push("/?entrar");
       return;
     }
 
@@ -164,7 +164,7 @@ export default function PainelPage() {
 
   if (loading || !session) {
     return (
-      <main className="min-h-screen bg-[#0D1117] text-white flex items-center justify-center">
+      <main className="min-h-screen text-white flex items-center justify-center">
         <p className="text-gray-400">Carregando...</p>
       </main>
     );
@@ -190,7 +190,7 @@ export default function PainelPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#0D1117] text-white pt-20 px-4 pb-12">
+    <main className="min-h-screen text-white pt-32 lg:pt-28 px-4 pb-12">
       <div className="max-w-2xl mx-auto">
 
         {/* Header do painel */}
@@ -230,7 +230,7 @@ export default function PainelPage() {
         {ativos.length === 0 && naFila.length === 0 && (
           <div className="mb-8 bg-[#161B22] border border-gray-800 rounded-xl p-8 text-center">
             <p className="text-gray-400 mb-4">
-              {licencas.length === 0 ? "Voce ainda nao tem nenhum plano." : "Voce nao tem nenhum plano ativo agora."}
+              {licencas.length === 0 ? "Você ainda não tem nenhum plano." : "Você não tem nenhum plano ativo agora."}
             </p>
             <Link
               href="/planos"
@@ -247,7 +247,7 @@ export default function PainelPage() {
         {/* Planos que já acabaram */}
         {historico.length > 0 && (
           <div className="mb-8">
-            <h2 className="text-lg font-bold mb-4 text-gray-400">Historico</h2>
+            <h2 className="text-lg font-bold mb-4 text-gray-400">Histórico</h2>
             <div className="space-y-4">
               {historico.map(lic => (
                 <PlanoCard key={lic.chave} licenca={lic} email={cliente.email} onReset={() => aparelhoLiberado(lic)} />
@@ -395,7 +395,7 @@ function PlanoCard({ licenca, email, onReset }: { licenca: Licenca; email: strin
         setResetMsg(data.error || "Erro ao resetar");
       }
     } catch {
-      setResetMsg("Erro de conexao");
+      setResetMsg("Erro de conexão");
     }
     setResetando(false);
   }
@@ -509,13 +509,13 @@ function AparelhosConectados({ token }: { token: string }) {
       .then((d: { plano?: { ok?: boolean; limite?: number }; aparelhos?: Aparelho[] } | null) => {
         if (cancelado) return;
         if (!d || !Array.isArray(d.aparelhos)) {
-          setErro("Nao foi possivel carregar os aparelhos agora.");
+          setErro("Não foi possível carregar os aparelhos agora.");
           return;
         }
         setAparelhos(d.aparelhos);
         setLimite(d.plano?.ok && typeof d.plano.limite === "number" ? d.plano.limite : null);
       })
-      .catch(() => { if (!cancelado) setErro("Nao foi possivel carregar os aparelhos agora."); });
+      .catch(() => { if (!cancelado) setErro("Não foi possível carregar os aparelhos agora."); });
     return () => { cancelado = true; };
   }, [token]);
 
@@ -532,10 +532,10 @@ function AparelhosConectados({ token }: { token: string }) {
       if (res.ok && data.ok) {
         setAparelhos(lista => (lista ?? []).filter(a => a.device_id !== deviceId));
       } else {
-        setErro(data.erro || "Nao foi possivel desconectar.");
+        setErro(data.erro || "Não foi possível desconectar.");
       }
     } catch {
-      setErro("Erro de conexao");
+      setErro("Erro de conexão");
     }
     setDesconectando(null);
   }
@@ -591,7 +591,7 @@ function EditarDadosButton({ cliente, onUpdate }: { cliente: Cliente; onUpdate: 
   const [msg, setMsg] = useState("");
 
   async function salvar() {
-    if (!nome.trim()) { setMsg("Nome obrigatorio"); return; }
+    if (!nome.trim()) { setMsg("Nome obrigatório"); return; }
     setLoading(true);
     setMsg("");
 
@@ -616,7 +616,7 @@ function EditarDadosButton({ cliente, onUpdate }: { cliente: Cliente; onUpdate: 
         setMsg(data.error || "Erro ao atualizar");
       }
     } catch {
-      setMsg("Erro de conexao");
+      setMsg("Erro de conexão");
     }
     setLoading(false);
   }
@@ -633,7 +633,7 @@ function EditarDadosButton({ cliente, onUpdate }: { cliente: Cliente; onUpdate: 
     <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 px-4">
       <div className="bg-[#161B22] border border-gray-700 rounded-xl p-6 w-full max-w-md space-y-4">
         <h3 className="text-lg font-bold">Alterar dados</h3>
-        <p className="text-gray-500 text-xs">O e-mail nao pode ser alterado.</p>
+        <p className="text-gray-500 text-xs">O e-mail não pode ser alterado.</p>
 
         <div>
           <label className="block text-xs text-gray-400 mb-1">Nome completo</label>
@@ -647,7 +647,7 @@ function EditarDadosButton({ cliente, onUpdate }: { cliente: Cliente; onUpdate: 
         </div>
         <div className="grid grid-cols-3 gap-2">
           <div>
-            <label className="block text-xs text-gray-400 mb-1">Pais</label>
+            <label className="block text-xs text-gray-400 mb-1">País</label>
             <input value={pais} onChange={e => setPais(e.target.value)}
               className="w-full px-3 py-2 rounded-lg bg-[#0D1117] border border-gray-700 text-white text-sm focus:border-amber-500 focus:outline-none" />
           </div>
@@ -700,7 +700,7 @@ function AlterarSenhaButton({ email }: { email: string }) {
 
   async function alterar() {
     if (!senhaAtual) { setMsg("Digite a senha atual"); return; }
-    if (!senhaOk) { setMsg("Nova senha nao atende os requisitos"); return; }
+    if (!senhaOk) { setMsg("Nova senha não atende os requisitos"); return; }
 
     setLoading(true);
     setMsg("");
@@ -719,7 +719,7 @@ function AlterarSenhaButton({ email }: { email: string }) {
         setMsg(data.error || "Erro ao alterar");
       }
     } catch {
-      setMsg("Erro de conexao");
+      setMsg("Erro de conexão");
     }
     setLoading(false);
   }
@@ -760,8 +760,8 @@ function AlterarSenhaButton({ email }: { email: string }) {
         {novaSenha.length > 0 && (
           <div className="grid grid-cols-2 gap-1 text-xs">
             <span className={valida.tamanho ? "text-green-400" : "text-gray-500"}>{valida.tamanho ? "\u2713" : "\u2717"} 8+ caracteres</span>
-            <span className={valida.maiuscula ? "text-green-400" : "text-gray-500"}>{valida.maiuscula ? "\u2713" : "\u2717"} Maiuscula</span>
-            <span className={valida.minuscula ? "text-green-400" : "text-gray-500"}>{valida.minuscula ? "\u2713" : "\u2717"} Minuscula</span>
+            <span className={valida.maiuscula ? "text-green-400" : "text-gray-500"}>{valida.maiuscula ? "\u2713" : "\u2717"} Maiúscula</span>
+            <span className={valida.minuscula ? "text-green-400" : "text-gray-500"}>{valida.minuscula ? "\u2713" : "\u2717"} Minúscula</span>
             <span className={valida.especial ? "text-green-400" : "text-gray-500"}>{valida.especial ? "\u2713" : "\u2717"} Especial</span>
             <span className={valida.igual ? "text-green-400" : "text-gray-500"}>{valida.igual ? "\u2713" : "\u2717"} Senhas iguais</span>
           </div>

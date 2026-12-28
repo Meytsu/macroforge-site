@@ -474,13 +474,13 @@ export async function consultarCompraAvulsa(productId: string, purchaseToken: st
 export const MOTIVO_ANULACAO: Record<number, string> = {
   0: "outro",
   1: "arrependimento",
-  2: "nao recebido",
+  2: "não recebido",
   3: "defeito",
   4: "compra acidental",
   5: "fraude",
   6: "fraude amigavel",
   7: "chargeback",
-  8: "compra nao confirmada",
+  8: "compra não confirmada",
 };
 
 /** 0 = usuário pediu · 1 = você (Play Console) · 2 = Google decidiu. */

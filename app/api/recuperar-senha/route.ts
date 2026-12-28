@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
     const email = normalizarEmail(emailDigitado);
 
     if (!email.includes("@")) {
-      return NextResponse.json({ error: "E-mail invalido" }, { status: 400 });
+      return NextResponse.json({ error: "E-mail inválido" }, { status: 400 });
     }
 
     // Verifica bloqueio
@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
     const clientes = await clientesPorEmail<{ id: string; email: string; nome: string | null }>(emailDigitado, "id,nome");
 
     if (clientes.length === 0) {
-      return NextResponse.json({ error: "E-mail nao encontrado" }, { status: 404 });
+      return NextResponse.json({ error: "E-mail não encontrado" }, { status: 404 });
     }
 
     const nome = clientes[0].nome?.split(" ")[0] || "Cliente";
@@ -104,26 +104,26 @@ export async function POST(req: NextRequest) {
     await resend.emails.send({
       from: "MacroForge <noreply@macroforge.com.br>",
       to: clientes[0].email, // o do banco, não o digitado
-      subject: "Codigo de recuperacao — MacroForge",
+      subject: "Código de recuperação — MacroForge",
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 400px; margin: 0 auto; background: #0D1117; color: #fff; padding: 32px; border-radius: 16px;">
           <div style="text-align: center; margin-bottom: 24px;">
             <h1 style="color: #D4A017; margin: 0;">MacroForge</h1>
           </div>
           <p style="color: #8B949E; text-align: center;">Ola, ${nome}!</p>
-          <p style="color: #8B949E; text-align: center; font-size: 14px;">Seu codigo de recuperacao de senha:</p>
+          <p style="color: #8B949E; text-align: center; font-size: 14px;">Seu código de recuperação de senha:</p>
           <div style="background: #161B22; border: 2px solid #D4A017; border-radius: 12px; padding: 20px; text-align: center; margin: 20px 0;">
             <span style="font-family: monospace; font-size: 30px; font-weight: bold; color: #D4A017; letter-spacing: 4px;">${codigo}</span>
           </div>
-          <p style="color: #8B949E; text-align: center; font-size: 12px;">Valido por 15 minutos. Se nao foi voce, ignore este e-mail.</p>
+          <p style="color: #8B949E; text-align: center; font-size: 12px;">Válido por 15 minutos. Se não foi você, ignore este e-mail.</p>
           <p style="color: #30363D; text-align: center; font-size: 11px; margin-top: 24px;">MacroForge &copy; 2026</p>
         </div>
       `,
     });
 
-    return NextResponse.json({ ok: true, message: "Codigo enviado para seu e-mail" });
+    return NextResponse.json({ ok: true, message: "Código enviado para seu e-mail" });
   } catch (error) {
     console.error("Erro na recuperacao:", error);
-    return NextResponse.json({ error: "Erro ao enviar codigo" }, { status: 500 });
+    return NextResponse.json({ error: "Erro ao enviar código" }, { status: 500 });
   }
 }

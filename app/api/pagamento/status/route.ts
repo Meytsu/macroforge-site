@@ -14,22 +14,22 @@ import { MercadoPagoConfig, Payment } from "mercadopago";
 export async function GET(req: NextRequest) {
   const id = req.nextUrl.searchParams.get("id") ?? "";
   if (!/^\d{1,20}$/.test(id)) {
-    return NextResponse.json({ error: "Pagamento invalido" }, { status: 400 });
+    return NextResponse.json({ error: "Pagamento inválido" }, { status: 400 });
   }
   const accessToken = process.env.MP_ACCESS_TOKEN;
   if (!accessToken) {
-    return NextResponse.json({ error: "Indisponivel" }, { status: 503 });
+    return NextResponse.json({ error: "Indisponível" }, { status: 503 });
   }
   try {
     const pag = await new Payment(new MercadoPagoConfig({ accessToken })).get({ id });
     if (!String(pag.external_reference ?? "").startsWith("mf-")) {
-      return NextResponse.json({ error: "Pagamento nao encontrado" }, { status: 404 });
+      return NextResponse.json({ error: "Pagamento não encontrado" }, { status: 404 });
     }
     return NextResponse.json(
       { status: pag.status ?? "desconhecido" },
       { headers: { "Cache-Control": "no-store" } }
     );
   } catch {
-    return NextResponse.json({ error: "Pagamento nao encontrado" }, { status: 404 });
+    return NextResponse.json({ error: "Pagamento não encontrado" }, { status: 404 });
   }
 }

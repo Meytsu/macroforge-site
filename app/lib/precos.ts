@@ -4,8 +4,8 @@
 // DP, no app e no PC). O plano só muda a quantidade de aparelhos do app; todo plano inclui também 1 PC.
 //
 //     Pro    3 aparelhos + 1 PC   R$ 29,90/mês
-//     Mega   6 aparelhos + 1 PC   R$ 39,90/mês
-//     Ultra 10 aparelhos + 1 PC   R$ 49,90/mês
+//     Mega   6 aparelhos + 1 PC   R$ 49,90/mês
+//     Ultra 10 aparelhos + 1 PC   R$ 79,90/mês
 //
 // Preço cheio, SEM promoção de lançamento por cima (os 14,90/22,90/29,90 da XCROSS-021 deixaram de valer).
 //
@@ -15,6 +15,7 @@
 //     (`licencas.nivel` + `max_dispositivos`), então o site vende o plano.
 //   - Semestral e anual (ADR-022: só mensal).
 //   - O interruptor PROMO_LANCAMENTO_ATIVA (não há mais promoção nesta tabela).
+//   - Mega 39,90 e Ultra 49,90 (até 2026-12): os dois subiram, o Pro ficou igual.
 //   Em agosto o site chegou a ter DUAS tabelas (tela e cobrança) que divergiam em 6 de 9 combinações. Por isso a tela
 //   (/planos, landing) e a cobrança (/api/checkout e a conferência do /api/webhook) leem a MESMA função `precoNivel`.
 //
@@ -61,11 +62,24 @@ export const NOME_NIVEL: Record<NivelId | "trial", string> = {
 };
 
 /** Preço mensal, em reais. Tabela, não conta. */
-const PRECO_MENSAL: Record<NivelId, number> = { pro: 29.9, mega: 39.9, ultra: 49.9 };
+const PRECO_MENSAL: Record<NivelId, number> = { pro: 29.9, mega: 49.9, ultra: 79.9 };
 
 /** Preço vigente do plano mensal. É o número que a tela mostra, o checkout cobra e o webhook confere. */
 export function precoNivel(nivel: NivelId): number {
   return PRECO_MENSAL[nivel];
+}
+
+/**
+ * Preço de antes da última mudança. Um PIX gerado no preço antigo pode ser pago depois da troca: sem isto o webhook
+ * recusaria um pagamento certo. ⚠️ Esvaziar ({}) uns dias depois de publicar: enquanto está aqui, um link de pagamento
+ * antigo guardado ainda compra pelo preço antigo.
+ */
+const PRECO_ANTERIOR: Partial<Record<NivelId, number>> = { mega: 39.9, ultra: 49.9 };
+
+/** O valor pago serve para este plano? Só o preço vigente ou o anterior DO MESMO plano (usado pelo /api/webhook). */
+export function precoAceito(nivel: NivelId, valor: number): boolean {
+  const centavos = (v: number | undefined) => (v === undefined ? NaN : Math.round(v * 100));
+  return centavos(valor) === centavos(precoNivel(nivel)) || centavos(valor) === centavos(PRECO_ANTERIOR[nivel]);
 }
 
 export function ehNivelValido(v: unknown): v is NivelId {

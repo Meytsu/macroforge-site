@@ -19,6 +19,6 @@ export async function POST(req: NextRequest) {
     const temSenha = !!data[0].senha_hash;
     return NextResponse.json({ exists: true, temSenha });
   } catch {
-    return NextResponse.json({ exists: false });
+    return NextResponse.json({ exists: false, erro: true });
   }
 }

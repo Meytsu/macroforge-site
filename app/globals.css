@@ -1,26 +1,191 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0a0d12;
+  --foreground: #f3f1ea;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-outfit);
+  /* Cores do app (values-night/colors.xml) */
+  --color-ouro: #d4a017;
+  --color-ouro-forte: #e5b521;
+  --color-carta: #161b22;
+  --color-linha: #30363d;
+  --color-apagado: #a3abb6;
+  /* O âmbar das páginas antigas vira o dourado do app */
+  --color-amber-400: #e5b521;
+  --color-amber-500: #d4a017;
+  --color-amber-600: #e5b521;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+html { color-scheme: dark; }
+/* Tela grande: tudo cresce junto. */
+@media (min-width: 1700px) and (min-height: 850px) { html { font-size: 18px; } }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-outfit), Arial, sans-serif;
 }
+
+/* O papel de parede do app atrás de todas as páginas: em pé no celular, deitado no computador. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgb(10 13 18 / .62), rgb(10 13 18 / .62)), url("/fundo-em-pe.webp") center / cover no-repeat;
+}
+@media (min-aspect-ratio: 1/1) {
+  body::before { background-image: linear-gradient(rgb(10 13 18 / .62), rgb(10 13 18 / .62)), url("/fundo-deitado.webp"); }
+}
+
+:focus-visible { outline: 2px solid var(--color-ouro-forte); outline-offset: 3px; }
+/* Campo de digitar: só a própria borda fica dourada, sem o contorno de fora. */
+:is(input:not([type=checkbox], [type=radio]), textarea, select):focus { outline: none; border-color: var(--color-ouro); }
+
+/* Os planos passando */
+@keyframes entra-plano { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.plano-entra { animation: entra-plano .35s ease-out; }
+@media (prefers-reduced-motion: reduce) { .plano-entra { animation: none; } }
+
+/* 1. A luz correndo pelas linhas do papel de parede */
+.luzes { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.luzes path {
+  fill: none; stroke: var(--color-ouro-forte); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 45 2000; stroke-dashoffset: 46; opacity: 0;
+  animation: corre-luz 10s linear infinite;
+}
+@keyframes corre-luz {
+  0% { stroke-dashoffset: 46; opacity: 0; }
+  6%, 60% { opacity: .85; }
+  68%, 100% { stroke-dashoffset: -1000; opacity: 0; }
+}
+.luzes-deitado { display: none; }
+@media (min-aspect-ratio: 1/1) { .luzes-deitado { display: block; } .luzes-em-pe { display: none; } }
+
+/* 2. O brilho que passa pelo escudo e segue pelo nome */
+.brilho::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .85) 50%, transparent 60%) 100% 0 / 300% 100% no-repeat;
+  -webkit-mask: var(--forma) center / 100% 100% no-repeat; mask: var(--forma) center / 100% 100% no-repeat;
+  animation: passa-brilho 8s ease-in-out 1.5s infinite;
+}
+.brilho-escudo { --forma: url("/escudo.webp"); }
+.brilho-marca { --forma: url("/marca.webp"); }
+.brilho-marca::after { animation-delay: 1.9s; }
+@keyframes passa-brilho { 0% { background-position: 100% 0; } 14%, 100% { background-position: 0% 0; } }
+
+/* 3. As ações acendendo uma de cada vez, como um macro rodando */
+.passo::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; opacity: 0;
+  border: 1px solid var(--color-ouro); background: rgb(212 160 23 / .13);
+  animation: acende-passo 7.2s linear calc(var(--vez) * 1.2s) infinite;
+}
+@keyframes acende-passo { 0% { opacity: 0; } 3%, 14% { opacity: 1; } 20%, 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .luzes { display: none; }
+  .brilho::after, .passo::before { animation: none; content: none; }
+}
+
+/* A barra de cima: vidro fosco sobre o papel de parede, que continua até o topo */
+.vidro {
+  background: linear-gradient(rgb(255 255 255 / .05), rgb(255 255 255 / .02)), rgb(13 17 23 / .45);
+  -webkit-backdrop-filter: blur(2px) brightness(1.3);
+  backdrop-filter: blur(2px) brightness(1.3);
+  border-bottom: 1px solid rgb(255 255 255 / .07);
+  box-shadow: 0 6px 24px rgb(0 0 0 / .3);
+}
+
+/* O menu surge ao abrir o site: a barra desce, depois o logo, as abas uma a uma e os botões da conta */
+@media (prefers-reduced-motion: no-preference) {
+  .vidro { animation: desce-barra .6s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .vidro > div > a, .vidro nav > *, .vidro nav + div { animation: surge-item .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .vidro > div > a { animation-delay: .25s; }
+  .vidro nav > * { animation-delay: calc(.35s + var(--aba, 0) * .07s); }
+  .vidro nav + div { animation-delay: .9s; }
+}
+@keyframes desce-barra { from { opacity: 0; transform: translateY(-100%); } }
+@keyframes surge-item { from { opacity: 0; transform: translateY(-10px); } }
+
+/* O "Entrar" como balão de comentário: sai de baixo do botão, com a pontinha apontando para ele */
+.balao { position: fixed; margin: 0; inset: var(--topo) auto auto var(--esquerda); overflow: visible; transform-origin: var(--seta) -8px; }
+.balao::before {
+  content: ""; position: absolute; top: -8px; left: calc(var(--seta) - 8px); width: 14px; height: 14px; transform: rotate(45deg);
+  background: var(--color-carta); border: solid rgb(212 160 23 / .7); border-width: 1px 0 0 1px; border-top-left-radius: 3px;
+}
+@media (prefers-reduced-motion: no-preference) { .balao[open] { animation: surge-balao .28s cubic-bezier(.2, 1.2, .4, 1); } }
+@keyframes surge-balao { from { opacity: 0; transform: scale(.7); } }
+
+/* Os blocos do início surgem um de cada vez, na ordem de leitura (os de baixo da tela: SurgirAoRolar.tsx) */
+@media (prefers-reduced-motion: no-preference) {
+  [data-surge] { animation: surge-bloco .65s cubic-bezier(.2, .8, .2, 1) calc(.3s + var(--ordem, 0) * .14s) backwards; }
+  [data-surge][aria-label^="Crie sua conta"] { --ordem: 1; }
+  [data-surge][aria-label^="Crie o seu"] { --ordem: 2; }
+  [data-surge][aria-label="Planos"] { --ordem: 3; }
+  [data-surge][aria-label="Novidades"] { --ordem: 4; }
+  [data-surge][aria-label="Vídeos"] { --ordem: 5; }
+}
+@keyframes surge-bloco { from { opacity: 0; transform: translateY(28px) scale(.97); } }
+
+/* Planos: o detalhe é um comentário sobre o plano marcado; a pontinha anda até ele (celular: para cima) */
+.comentario::before {
+  content: ""; position: absolute; top: -8px; left: calc(50% - 7px); width: 14px; height: 14px; transform: rotate(45deg);
+  background: var(--color-carta); border: solid rgb(212 160 23 / .7); border-width: 1px 0 0 1px; border-top-left-radius: 3px;
+}
+@media (min-width: 64rem) {
+  .comentario::before { top: calc((100% + 1rem) * (var(--linha) + .5) / 3 - .5rem - 9px); left: -10px; width: 18px; height: 18px; border-width: 0 0 1px 1px; border-radius: 0 0 0 3px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .comentario::before { transition: top .35s cubic-bezier(.2, .8, .2, 1); }
+  .troca-plano { animation: troca-plano .35s cubic-bezier(.2, .8, .2, 1); }
+}
+@keyframes troca-plano { from { opacity: 0; transform: translateX(-10px); } }
+
+/* Menu ao passar o mouse (ou chegar pelo teclado): o nome sobe e fica dourado. O traço é só da página
+   atual (e do foco pelo teclado) */
+.aba { position: relative; transition: color .25s; }
+.aba > span { display: inline-block; transition: translate .25s cubic-bezier(.2, .8, .2, 1); }
+.aba::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; background: var(--color-ouro); scale: 0 1;
+  transition: scale .3s cubic-bezier(.2, .8, .2, 1);
+}
+.aba[aria-current="page"]::after, .aba:focus-visible::after { scale: 1; }
+/* "Criar conta": sobe um pouco, acende em volta e um brilho atravessa */
+.botao-brilho { position: relative; overflow: hidden; transition: translate .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s, background-color .25s; }
+.botao-brilho::after {
+  content: ""; position: absolute; inset: 0; translate: -110% 0;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .55) 50%, transparent 70%);
+}
+@media (hover: hover) {
+  .aba:hover { color: var(--color-ouro-forte); }
+  .aba:hover > span { translate: 0 -2px; }
+  .botao-brilho:hover { translate: 0 -2px; background-color: var(--color-ouro-forte); box-shadow: 0 4px 18px rgb(229 181 33 / .45); }
+  .botao-brilho:hover::after { translate: 110% 0; transition: translate .6s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aba, .aba > span, .aba::after, .botao-brilho { transition: none; }
+  .aba:hover > span, .botao-brilho:hover { translate: none; }
+  .botao-brilho::after { content: none; }
+}
+
+/* A janela do meio (criar conta) surge crescendo, e a página escurece aos poucos atrás das janelas */
+@media (prefers-reduced-motion: no-preference) {
+  .janela-surge[open] { animation: surge-janela .4s cubic-bezier(.2, 1.1, .3, 1); }
+  .janela-surge[open]::backdrop, .balao[open]::backdrop { animation: escurece .3s ease-out; }
+}
+/* e somem do mesmo jeito ao fechar (Janela.tsx espera estes 220 ms antes de fechar de verdade) */
+@media (prefers-reduced-motion: no-preference) {
+  .janela-surge[data-saindo] { animation: some-janela .22s ease-in forwards; }
+  .balao[data-saindo] { animation: some-balao .22s ease-in forwards; }
+  .janela-surge[data-saindo]::backdrop, .balao[data-saindo]::backdrop { animation: clareia .22s ease-in forwards; }
+}
+@keyframes some-janela { to { opacity: 0; transform: translateY(24px) scale(.9); } }
+@keyframes some-balao { to { opacity: 0; transform: scale(.7); } }
+@keyframes clareia { to { opacity: 0; } }
+@keyframes surge-janela { from { opacity: 0; transform: translateY(32px) scale(.88); } }
+@keyframes escurece { from { opacity: 0; } }

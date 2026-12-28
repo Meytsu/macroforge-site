@@ -44,6 +44,17 @@ const sections: { titulo: string; items: QA[] }[] = [
         q: "Funciona em iPhone?",
         a: <>Não. Apenas Android. iOS não permite o tipo de automação que o app usa.</>,
       },
+      {
+        q: "Leva ban no jogo?",
+        a: (
+          <>
+            Existe esse risco, sim. O MacroForge não altera os arquivos do jogo: ele olha a tela e
+            toca nela. Mesmo assim, o jogo pode proibir automação nas regras dele, e quem decide
+            sobre advertência, suspensão ou banimento é a empresa do jogo. <strong>Esse risco é de
+            quem usa.</strong> Leia as regras do jogo antes de começar.
+          </>
+        ),
+      },
     ],
   },
   {
@@ -261,6 +272,17 @@ const sections: { titulo: string; items: QA[] }[] = [
           </>
         ),
       },
+      {
+        q: "Tem reembolso?",
+        a: (
+          <>
+            Sim. Você tem <strong>7 dias</strong> a partir da compra para pedir, e devolvemos o valor
+            integral. É só{" "}
+            <a href="/suporte" className="text-[#D4A017] hover:underline">falar com o suporte</a>.
+            Compras feitas pela Google Play seguem também as políticas de reembolso da própria Google.
+          </>
+        ),
+      },
     ],
   },
   {
@@ -378,7 +400,7 @@ const sections: { titulo: string; items: QA[] }[] = [
 
 export default function FAQ() {
   return (
-    <main className="min-h-screen bg-[#0D1117] text-white pt-20 px-6 pb-12">
+    <main className="min-h-screen text-white pt-32 lg:pt-28 px-6 pb-12">
       <div className="max-w-3xl mx-auto">
         <h1 className="text-3xl font-bold mb-2">Perguntas Frequentes</h1>
         <p className="text-gray-500 text-sm mb-8">

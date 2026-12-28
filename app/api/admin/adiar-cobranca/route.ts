@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
         if (!up?.ok) bancoOk = false;
       }
     }
-    console.log("admin: cobranca adiada", { cliente: clientes[0].id, dias, de: a.r.cobrancaAtual, para: nova, bancoOk });
+    console.log("admin: cobrança adiada", { cliente: clientes[0].id, dias, de: a.r.cobrancaAtual, para: nova, bancoOk });
     return NextResponse.json({ ok: true, simulacao: false, dias, ...a.r, bancoOk });
   } catch (e) {
     console.error("admin/adiar-cobranca:", e);

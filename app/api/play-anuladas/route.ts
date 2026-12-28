@@ -160,7 +160,7 @@ export async function GET(request: NextRequest) {
     // diferente de "não rodou".
     console.log(
       `[play-anuladas] ${simular ? "SIMULACAO" : "REAL"} — janela ${HORAS_JANELA}h · ` +
-      `${anuladas.length} anulacao(oes) · ${cortadas.length} cortada(s) · ${repetidas} ja cortada(s) antes · ` +
+      `${anuladas.length} anulacao(oes) · ${cortadas.length} cortada(s) · ${repetidas} já cortada(s) antes · ` +
       `${parciais.length} parcial(is) ignorada(s) · ${falhas.length} falha(s)`
     );
 

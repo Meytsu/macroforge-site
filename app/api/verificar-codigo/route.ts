@@ -30,14 +30,14 @@ export async function POST(req: NextRequest) {
     const codigos = await res.json();
 
     if (codigos.length === 0) {
-      return NextResponse.json({ error: "Codigo incorreto" }, { status: 401 });
+      return NextResponse.json({ error: "Código incorreto" }, { status: 401 });
     }
 
     const registro = codigos[0];
 
     // Verifica se expirou
     if (new Date(registro.expira_em) < new Date()) {
-      return NextResponse.json({ error: "Codigo expirado. Solicite um novo." }, { status: 410 });
+      return NextResponse.json({ error: "Código expirado. Solicite um novo." }, { status: 410 });
     }
 
     return NextResponse.json({ ok: true });

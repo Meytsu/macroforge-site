@@ -22,9 +22,9 @@ export async function POST(req: NextRequest) {
     }
 
     // Validacao da senha
-    if (novaSenha.length < 8) return NextResponse.json({ error: "Minimo 8 caracteres" }, { status: 400 });
-    if (!/[A-Z]/.test(novaSenha)) return NextResponse.json({ error: "Precisa de maiuscula" }, { status: 400 });
-    if (!/[a-z]/.test(novaSenha)) return NextResponse.json({ error: "Precisa de minuscula" }, { status: 400 });
+    if (novaSenha.length < 8) return NextResponse.json({ error: "Mínimo 8 caracteres" }, { status: 400 });
+    if (!/[A-Z]/.test(novaSenha)) return NextResponse.json({ error: "Precisa de maiúscula" }, { status: 400 });
+    if (!/[a-z]/.test(novaSenha)) return NextResponse.json({ error: "Precisa de minúscula" }, { status: 400 });
     if (!/[!@#$%&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(novaSenha)) return NextResponse.json({ error: "Precisa de caractere especial" }, { status: 400 });
 
     // Normaliza (maiúsculas/sem espaço) — o código gerado é alfanumérico maiúsculo.
@@ -38,17 +38,17 @@ export async function POST(req: NextRequest) {
     const codigos = await codRes.json();
 
     if (codigos.length === 0) {
-      return NextResponse.json({ error: "Codigo invalido" }, { status: 401 });
+      return NextResponse.json({ error: "Código inválido" }, { status: 401 });
     }
 
     if (new Date(codigos[0].expira_em) < new Date()) {
-      return NextResponse.json({ error: "Codigo expirado" }, { status: 410 });
+      return NextResponse.json({ error: "Código expirado" }, { status: 410 });
     }
 
     // A conta, achada ANTES de gastar o código. A troca de senha é pelo id: nunca um PATCH filtrado por e-mail.
     const clientes = await clientesPorEmail<{ id: string; email: string }>(emailDigitado, "id");
     if (clientes.length === 0) {
-      return NextResponse.json({ error: "E-mail nao encontrado" }, { status: 404 });
+      return NextResponse.json({ error: "E-mail não encontrado" }, { status: 404 });
     }
 
     // Marca o codigo como usado

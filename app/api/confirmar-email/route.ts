@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
     const codigo = normalizar(corpo?.codigo);
 
     if (codigo.length !== 8) {
-      return NextResponse.json({ error: "Codigo invalido" }, { status: 400 });
+      return NextResponse.json({ error: "Código inválido" }, { status: 400 });
     }
 
     const res = await fetch(
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
     const linhas = await res.json();
 
     if (!Array.isArray(linhas) || linhas.length === 0) {
-      return NextResponse.json({ error: "Codigo invalido" }, { status: 400 });
+      return NextResponse.json({ error: "Código inválido" }, { status: 400 });
     }
 
     const conv = linhas[0];
@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
 
     if (new Date(conv.expira_em) < new Date()) {
       return NextResponse.json(
-        { error: "Codigo expirado. Peca um novo.", expirado: true },
+        { error: "Código expirado. Peça um novo.", expirado: true },
         { status: 400 }
       );
     }

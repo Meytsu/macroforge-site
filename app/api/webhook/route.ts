@@ -8,7 +8,7 @@
 //   MP           → "o pagamento 123 mudou"   (o corpo NÃO é confiável: qualquer um pode fazer POST aqui)
 //   esta rota    → pergunta ao MERCADO PAGO como está o pagamento 123 (com o nosso token)
 //                → só `approved` segue
-//                → confere: metadata (cliente_id, nivel, duracao="mensal") + valor pago == precoNivel(nivel) em BRL
+//                → confere: metadata (cliente_id, nivel, duracao="mensal") + valor pago == precoNivel(nivel), ou o preço anterior, em BRL
 //                     não bate → registra a recusa (mp_pagamentos) e responde 200 — NÃO concede
 //                → rpc mf_conceder_mercado_pago (sql/15): idempotente pelo id do pagamento; mesmo plano soma 30 dias,
 //                  plano diferente entra na fila
@@ -27,7 +27,7 @@ import { Resend } from "resend";
 import { rpc } from "@/app/api/_lib/rpc";
 import { PRECO_TESTE, ehEmailTeste } from "@/app/lib/teste-mp";
 import {
-  precoNivel, ehNivelValido, NOME_NIVEL, APARELHOS_DO_NIVEL, type NivelId,
+  precoNivel, precoAceito, ehNivelValido, NOME_NIVEL, APARELHOS_DO_NIVEL, type NivelId,
 } from "@/app/lib/precos";
 
 const SUPABASE_URL = process.env.SUPABASE_URL!;
@@ -67,7 +67,7 @@ async function enviarConfirmacao(
 ) {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
-    console.error("webhook: RESEND_API_KEY ausente; e-mail de confirmacao nao enviado");
+    console.error("webhook: RESEND_API_KEY ausente; e-mail de confirmação não enviado");
     return;
   }
   const nome = NOME_NIVEL[nivel];
@@ -129,7 +129,7 @@ export async function POST(req: NextRequest) {
     const accessToken = process.env.MP_ACCESS_TOKEN;
     if (!accessToken || !SUPABASE_URL || !SUPABASE_KEY) {
       console.error("webhook: ambiente incompleto (MP/Supabase); pedindo reenvio");
-      return NextResponse.json({ error: "Servico indisponivel" }, { status: 500 });
+      return NextResponse.json({ error: "Serviço indisponível" }, { status: 500 });
     }
 
     // 1) A verdade vem do Mercado Pago, não do corpo. Se o MP falhar, lança → 500 → ele reenvia.
@@ -160,15 +160,15 @@ export async function POST(req: NextRequest) {
     const moeda = pag.currency_id;
 
     let motivo: string | null = null;
-    if (!clienteId) motivo = "metadata sem cliente_id valido";
-    else if (!ehNivelValido(nivelBruto)) motivo = `nivel invalido na metadata: ${String(nivelBruto)}`;
+    if (!clienteId) motivo = "metadata sem cliente_id válido";
+    else if (!ehNivelValido(nivelBruto)) motivo = `nivel inválido na metadata: ${String(nivelBruto)}`;
     else if (duracao !== "mensal") motivo = `duracao inesperada: ${String(duracao)}`;
     else if (moeda !== "BRL") motivo = `moeda inesperada: ${String(moeda)}`;
-    else if (!Number.isFinite(valorPago) || Math.round(valorPago * 100) !== Math.round(precoNivel(nivelBruto) * 100)) {
+    else if (!Number.isFinite(valorPago) || !precoAceito(nivelBruto, valorPago)) {
       // o preço de teste (R$ 1,00) só vale para a conta de um e-mail da lista de teste (lib/teste-mp)
       const ehTeste = Math.round(valorPago * 100) === Math.round(PRECO_TESTE * 100)
         && ehEmailTeste(await emailDoCliente(clienteId));
-      if (!ehTeste) motivo = `valor pago ${valorPago} diferente do preco ${precoNivel(nivelBruto)} (${nivelBruto})`;
+      if (!ehTeste) motivo = `valor pago ${valorPago} diferente do preço ${precoNivel(nivelBruto)} (${nivelBruto})`;
     }
 
     if (motivo) {
@@ -206,7 +206,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, repetido: true });
     }
 
-    console.log(`webhook: pagamento ${paymentId} concedido: ${nivel} ${r.acao} ate ${r.data_expiracao}`);
+    console.log(`webhook: pagamento ${paymentId} concedido: ${nivel} ${r.acao} até ${r.data_expiracao}`);
 
     // 4) E-mail de confirmação (falha aqui não muda a resposta: o plano já está na conta).
     const email = (await emailDoCliente(clienteId!)) ?? pag.payer?.email ?? null;

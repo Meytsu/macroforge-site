@@ -23,13 +23,13 @@ export async function POST(req: NextRequest) {
   try {
     const clienteId = await clienteIdDoHeader(req.headers.get("authorization"));
     if (!clienteId) {
-      return NextResponse.json({ error: "Nao autorizado" }, { status: 401 });
+      return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
     }
 
     const { nome, whatsapp, pais, estado, cidade, codigo_pais } = await req.json();
 
     if (!nome || !nome.trim()) {
-      return NextResponse.json({ error: "Nome obrigatorio" }, { status: 400 });
+      return NextResponse.json({ error: "Nome obrigatório" }, { status: 400 });
     }
 
     // PATCH pelo ID DO CRACHA (verificado), não por e-mail do corpo.

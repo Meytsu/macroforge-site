@@ -5,7 +5,7 @@ import Acompanhar from "./Acompanhar";
 // quando o banco aprovar (2026-11-24 — antes ela só dizia "pendente").
 export default function Pendente() {
   return (
-    <main className="min-h-screen bg-[#0D1117] text-white flex items-center justify-center px-6">
+    <main className="min-h-screen text-white flex items-center justify-center px-6">
       <Suspense fallback={null}>
         <Acompanhar />
       </Suspense>

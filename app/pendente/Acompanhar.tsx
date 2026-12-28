@@ -45,10 +45,10 @@ export default function Acompanhar() {
         </div>
         <h1 className="text-3xl font-bold mb-4 text-green-400">Pagamento confirmado!</h1>
         <p className="text-gray-400 mb-2">
-          Seu plano foi liberado na sua conta. Entre no app ou no PC com o mesmo e-mail e senha do site. A confirmacao
+          Seu plano foi liberado na sua conta. Entre no app ou no PC com o mesmo e-mail e senha do site. A confirmação
           chega no seu e-mail em instantes.
         </p>
-        <p className="text-gray-500 text-sm mb-8">Verifique tambem a caixa de spam.</p>
+        <p className="text-gray-500 text-sm mb-8">Verifique também a caixa de spam.</p>
         <Link href="/" className="bg-amber-500 hover:bg-amber-600 text-black font-bold px-8 py-3 rounded-xl transition-colors">
           Voltar ao inicio
         </Link>
@@ -60,8 +60,8 @@ export default function Acompanhar() {
     return (
       <div className="text-center max-w-md">
         <div className="text-6xl mb-6">&#10007;</div>
-        <h1 className="text-3xl font-bold mb-4 text-red-400">Pagamento nao aprovado</h1>
-        <p className="text-gray-400 mb-8">O Mercado Pago nao aprovou este pagamento. Nada foi cobrado.</p>
+        <h1 className="text-3xl font-bold mb-4 text-red-400">Pagamento não aprovado</h1>
+        <p className="text-gray-400 mb-8">O Mercado Pago não aprovou este pagamento. Nada foi cobrado.</p>
         <Link href="/planos" className="bg-amber-500 hover:bg-amber-600 text-black font-bold px-8 py-3 rounded-xl transition-colors">
           Tentar de novo
         </Link>
@@ -74,13 +74,13 @@ export default function Acompanhar() {
       <div className="text-6xl mb-6">&#9203;</div>
       <h1 className="text-3xl font-bold mb-4 text-amber-400">Pagamento pendente</h1>
       <p className="text-gray-400 mb-6">
-        Estamos aguardando a confirmacao do pagamento. Assim que confirmado, seu plano e liberado na sua conta e voce
+        Estamos aguardando a confirmação do pagamento. Assim que confirmado, seu plano é liberado na sua conta e você
         recebe um e-mail.
       </p>
       {situacao === "aguardando" && (
         <p className="text-gray-500 text-sm mb-8 flex items-center justify-center gap-2">
           <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-amber-400 border-t-transparent" />
-          Conferindo o pagamento... pode deixar esta pagina aberta.
+          Conferindo o pagamento... pode deixar esta página aberta.
         </p>
       )}
       <Link href="/" className="bg-amber-500 hover:bg-amber-600 text-black font-bold px-8 py-3 rounded-xl transition-colors">

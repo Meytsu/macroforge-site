@@ -17,18 +17,18 @@ export async function POST(req: NextRequest) {
     const { email, senhaAtual, novaSenha } = await req.json();
 
     if (!email || !senhaAtual || !novaSenha) {
-      return NextResponse.json({ error: "Todos os campos sao obrigatorios" }, { status: 400 });
+      return NextResponse.json({ error: "Todos os campos são obrigatórios" }, { status: 400 });
     }
 
     // Validação da nova senha
     if (novaSenha.length < 8) {
-      return NextResponse.json({ error: "Nova senha deve ter no minimo 8 caracteres" }, { status: 400 });
+      return NextResponse.json({ error: "Nova senha deve ter no mínimo 8 caracteres" }, { status: 400 });
     }
     if (!/[A-Z]/.test(novaSenha)) {
-      return NextResponse.json({ error: "Nova senha deve ter pelo menos 1 letra maiuscula" }, { status: 400 });
+      return NextResponse.json({ error: "Nova senha deve ter pelo menos 1 letra maiúscula" }, { status: 400 });
     }
     if (!/[a-z]/.test(novaSenha)) {
-      return NextResponse.json({ error: "Nova senha deve ter pelo menos 1 letra minuscula" }, { status: 400 });
+      return NextResponse.json({ error: "Nova senha deve ter pelo menos 1 letra minúscula" }, { status: 400 });
     }
     if (!/[!@#$%&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(novaSenha)) {
       return NextResponse.json({ error: "Nova senha deve ter pelo menos 1 caractere especial" }, { status: 400 });
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     const clientes = await clientesPorEmail<{ id: string; email: string; senha_hash: string | null }>(email, "id,senha_hash");
 
     if (clientes.length === 0) {
-      return NextResponse.json({ error: "Cliente nao encontrado" }, { status: 404 });
+      return NextResponse.json({ error: "Cliente não encontrado" }, { status: 404 });
     }
 
     const cliente = clientes[0];

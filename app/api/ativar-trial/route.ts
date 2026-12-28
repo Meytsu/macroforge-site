@@ -66,17 +66,17 @@ export async function POST(req: NextRequest) {
     const clienteIdCracha = authHeader ? await clienteIdDoHeader(authHeader) : null;
     if (authHeader && !clienteIdCracha) {
       return NextResponse.json(
-        { error: "Sessao expirada. Faca login novamente.", codigo: "sem_cracha" },
+        { error: "Sessão expirada. Faça login novamente.", codigo: "sem_cracha" },
         { status: 401 }
       );
     }
 
     if (!clienteIdCracha && (!emailCorpo || !emailCorpo.includes("@"))) {
-      return NextResponse.json({ error: "E-mail invalido" }, { status: 400 });
+      return NextResponse.json({ error: "E-mail inválido" }, { status: 400 });
     }
 
     if (device_id.length < 8 || device_id.length > 128) {
-      return NextResponse.json({ error: "Device ID invalido" }, { status: 400 });
+      return NextResponse.json({ error: "Device ID inválido" }, { status: 400 });
     }
 
     // 1. Busca o cliente (pelo crachá ou, no caminho antigo, pelo e-mail)
@@ -95,11 +95,11 @@ export async function POST(req: NextRequest) {
       // Com crachá: a conta foi apagada depois do login (ex.: faxina) → entrar de novo, igual às rotas de vaga.
       if (clienteIdCracha) {
         return NextResponse.json(
-          { error: "Sessao expirada. Faca login novamente.", codigo: "sem_cracha" },
+          { error: "Sessão expirada. Faça login novamente.", codigo: "sem_cracha" },
           { status: 401 }
         );
       }
-      return NextResponse.json({ error: "Conta nao encontrada. Cadastre-se primeiro." }, { status: 404 });
+      return NextResponse.json({ error: "Conta não encontrada. Cadastre-se primeiro." }, { status: 404 });
     }
 
     const cliente = clientes[0];
@@ -136,7 +136,7 @@ export async function POST(req: NextRequest) {
 
     if (trialsDevice.length > 0) {
       return NextResponse.json(
-        { error: "Trial ja utilizado neste dispositivo. Assine para continuar." },
+        { error: "Trial já utilizado neste dispositivo. Assine para continuar." },
         { status: 409 }
       );
     }
@@ -150,7 +150,7 @@ export async function POST(req: NextRequest) {
 
     if (trialsCliente.length > 0) {
       return NextResponse.json(
-        { error: "Voce ja utilizou seu trial gratuito." },
+        { error: "Você já utilizou seu trial gratuito." },
         { status: 409 }
       );
     }
@@ -160,12 +160,12 @@ export async function POST(req: NextRequest) {
       `${SUPABASE_URL}/rest/v1/licencas?cliente_id=eq.${cliente.id}&status=eq.ativa&data_expiracao=gt.${new Date().toISOString()}&select=id`,
       { headers }
     );
-    const ativas = await lerLista(licAtiva, "licencas ativas");
+    const ativas = await lerLista(licAtiva, "licenças ativas");
 
     if (ativas.length > 0) {
       // Sem devolver a chave: no caminho antigo (só e-mail) isso entregava a chave paga de outra pessoa.
       // O app antigo só lê `error` aqui.
-      return NextResponse.json({ error: "Voce ja possui uma licenca ativa." }, { status: 409 });
+      return NextResponse.json({ error: "Você já possui uma licença ativa." }, { status: 409 });
     }
 
     // 5. RESERVA o aparelho na lista definitiva `trials_usados` (ADR-021, sql/10) ANTES de criar a licença.
@@ -180,7 +180,7 @@ export async function POST(req: NextRequest) {
     });
     if (reservaRes.status === 409) {
       return NextResponse.json(
-        { error: "Trial ja utilizado neste dispositivo. Assine para continuar." },
+        { error: "Trial já utilizado neste dispositivo. Assine para continuar." },
         { status: 409 }
       );
     }
@@ -269,7 +269,7 @@ export async function POST(req: NextRequest) {
                   <td style="color: #fff; text-align: right; padding: 4px 0;">Teste grátis (${TRIAL_DIAS_INSERT} dias, 1 aparelho)</td>
                 </tr>
                 <tr>
-                  <td style="color: #8B949E; padding: 4px 0;">Valido ate</td>
+                  <td style="color: #8B949E; padding: 4px 0;">Válido até</td>
                   <td style="color: #fff; text-align: right; padding: 4px 0;">${dataExp}</td>
                 </tr>
               </table>
@@ -284,7 +284,7 @@ export async function POST(req: NextRequest) {
 
             <div style="text-align: center; margin-top: 24px;">
               <p style="color: #8B949E; font-size: 12px;">
-                Duvidas? Fale conosco:
+                Dúvidas? Fale conosco:
                 <a href="https://wa.me/5581973197753" style="color: #D4A017;">WhatsApp</a>
               </p>
               <p style="color: #30363D; font-size: 11px; margin-top: 16px;">MacroForge &copy; 2026</p>

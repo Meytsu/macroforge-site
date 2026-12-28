@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     const { email } = await req.json();
 
     if (!email || !String(email).includes("@")) {
-      return NextResponse.json({ error: "E-mail invalido" }, { status: 400 });
+      return NextResponse.json({ error: "E-mail inválido" }, { status: 400 });
     }
 
     const clientes = await clientesPorEmail<{ id: string; email: string; nome: string | null; email_confirmado?: boolean }>(

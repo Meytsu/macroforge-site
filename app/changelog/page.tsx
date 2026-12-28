@@ -1,8 +1,13 @@
 import { HISTORICO } from "../lib/app-versoes";
+import { PC_CHANGELOG, PC_VERSAO } from "../lib/pc";
+import { ITENS_DA_ATUAL, PC_ANTERIORES } from "../lib/pc-versoes";
+import { IconeAndroid, IconeWindows } from "../components/Icones";
+import Quadro from "../components/Quadro";
+import SurgirAoRolar from "../components/SurgirAoRolar";
 
 export const metadata = {
-  title: "Changelog — MacroForge",
-  description: "Histórico de versões do MacroForge — o que mudou em cada release.",
+  title: "Novidades — MacroForge",
+  description: "O que mudou em cada versão do app Android e do programa para Windows.",
 };
 
 type Release = {
@@ -10,16 +15,15 @@ type Release = {
   data?: string;
   destaque?: string;
   novidades?: string[];
-  correcoes?: string[];
 };
 
 // Versões do app (1.0.1 em diante): vêm de app/lib/app-versoes.ts — a mesma lista que o app mostra na tela Sobre.
 // Para uma versão nova, edite SÓ aquele arquivo. Aqui embaixo fica apenas o lançamento (v1.0).
 const lancamento: Release[] = [
   {
-    versao: "v1.0",
+    versao: "1.0",
     data: "Lançamento — junho de 2026",
-    destaque: "🚀 Primeiro lançamento na Play Store",
+    destaque: "Primeiro lançamento na Play Store",
     novidades: [
       "Editor visual de macros com crosshair (mira) e lupa de pixel",
       "Toque, Toque longo, Arrastar, Segurar + Arrastar e Espera",
@@ -38,77 +42,50 @@ const lancamento: Release[] = [
   },
 ];
 
-const releases: Release[] = [
-  ...HISTORICO.map((v) => ({ versao: `v${v.versionName}`, data: v.data, novidades: v.changelog })),
+const android: Release[] = [
+  ...HISTORICO.map((v) => ({ versao: v.versionName, data: v.data, novidades: v.changelog })),
   ...lancamento,
 ];
 
-export default function Changelog() {
+const windows: Release[] = [
+  { versao: PC_VERSAO, novidades: PC_CHANGELOG.slice(0, ITENS_DA_ATUAL) },
+  ...PC_ANTERIORES,
+];
+
+function Coluna({ titulo, Icone, versoes }: { titulo: string; Icone: () => React.ReactNode; versoes: Release[] }) {
   return (
-    <main className="min-h-screen bg-[#0D1117] text-white pt-20 px-6 pb-12">
-      <div className="max-w-3xl mx-auto">
-        <h1 className="text-3xl font-bold mb-2">Changelog</h1>
-        <p className="text-gray-500 text-sm mb-10">
-          Histórico de versões do MacroForge.
-        </p>
-
-        <div className="space-y-8">
-          {releases.map((rel) => (
-            <article
-              key={rel.versao}
-              className="bg-[#161B22] border border-[#30363D] rounded-xl p-6"
-            >
-              <div className="flex items-baseline gap-3 mb-2 flex-wrap">
-                <h2 className="text-2xl font-bold text-[#D4A017]">{rel.versao}</h2>
-                {rel.data && (
-                  <>
-                    <span className="text-gray-500 text-sm">•</span>
-                    <span className="text-gray-400 text-sm">{rel.data}</span>
-                  </>
-                )}
-              </div>
-
-              {rel.destaque && (
-                <p className="text-white text-base font-bold mb-4">{rel.destaque}</p>
-              )}
-
-              {rel.novidades && rel.novidades.length > 0 && (
-                <div className="mb-4">
-                  <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2">
-                    ✨ Novidades
-                  </h3>
-                  <ul className="list-disc pl-6 space-y-1 text-gray-300 text-sm leading-relaxed">
-                    {rel.novidades.map((n, i) => (
-                      <li key={i}>{n}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {rel.correcoes && rel.correcoes.length > 0 && (
-                <div>
-                  <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2">
-                    🐛 Correções
-                  </h3>
-                  <ul className="list-disc pl-6 space-y-1 text-gray-300 text-sm leading-relaxed">
-                    {rel.correcoes.map((c, i) => (
-                      <li key={i}>{c}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
-
-        <div className="mt-12 text-center text-gray-500 text-sm">
-          Encontrou um bug ou tem uma ideia?{" "}
-          <a href="/suporte" className="text-[#D4A017] hover:underline">
-            Fale com o suporte
-          </a>
-          .
-        </div>
+    <section aria-label={titulo} className="min-w-0">
+      <h2 className="flex items-center gap-2.5 text-xl font-bold text-ouro-forte"><Icone />{titulo}</h2>
+      <div className="mt-4 space-y-5">
+        {versoes.map((v, i) => (
+          <Quadro
+            key={v.versao}
+            titulo={v.versao}
+            destaque={i === 0}
+            canto={i === 0 ? { texto: "Versão atual", cheio: true } : v.data ? { texto: v.data } : undefined}
+          >
+            {i === 0 && v.data && <p className="mb-2 text-sm text-apagado">{v.data}</p>}
+            {v.destaque && <p className="mb-2 font-semibold">{v.destaque}</p>}
+            <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[#d5d9e0] marker:text-ouro">
+              {v.novidades?.map((n) => <li key={n}>{n}</li>)}
+            </ul>
+          </Quadro>
+        ))}
       </div>
+    </section>
+  );
+}
+
+export default function Novidades() {
+  return (
+    <main className="min-h-screen w-full px-5 pb-12 pt-32 lg:px-[3vw] lg:pt-24">
+      <h1 className="text-3xl font-bold">Novidades</h1>
+      <p className="mt-1 text-apagado">O que mudou em cada versão.</p>
+      <div className="mt-7 grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-6">
+        <Coluna titulo="Android" Icone={IconeAndroid} versoes={android} />
+        <Coluna titulo="Windows" Icone={IconeWindows} versoes={windows} />
+      </div>
+      <SurgirAoRolar />
     </main>
   );
 }

@@ -57,19 +57,19 @@ export async function POST(req: NextRequest) {
     // Validações
     if (!nome || !email || !senha) {
       return NextResponse.json(
-        { error: "Nome, e-mail e senha sao obrigatorios" },
+        { error: "Nome, e-mail e senha são obrigatórios" },
         { status: 400 }
       );
     }
 
     if (!email.includes("@")) {
-      return NextResponse.json({ error: "E-mail invalido" }, { status: 400 });
+      return NextResponse.json({ error: "E-mail inválido" }, { status: 400 });
     }
 
     // Bloqueia emails temporarios/descartaveis
     if (isEmailDescartavel(email)) {
       return NextResponse.json(
-        { error: "E-mails temporarios nao sao permitidos. Use seu e-mail real." },
+        { error: "E-mails temporários não são permitidos. Use seu e-mail real." },
         { status: 400 }
       );
     }
@@ -77,19 +77,19 @@ export async function POST(req: NextRequest) {
     // Validação da senha
     if (senha.length < 8) {
       return NextResponse.json(
-        { error: "Senha deve ter no minimo 8 caracteres" },
+        { error: "Senha deve ter no mínimo 8 caracteres" },
         { status: 400 }
       );
     }
     if (!/[A-Z]/.test(senha)) {
       return NextResponse.json(
-        { error: "Senha deve ter pelo menos 1 letra maiuscula" },
+        { error: "Senha deve ter pelo menos 1 letra maiúscula" },
         { status: 400 }
       );
     }
     if (!/[a-z]/.test(senha)) {
       return NextResponse.json(
-        { error: "Senha deve ter pelo menos 1 letra minuscula" },
+        { error: "Senha deve ter pelo menos 1 letra minúscula" },
         { status: 400 }
       );
     }
@@ -114,7 +114,7 @@ export async function POST(req: NextRequest) {
     if (existing.length > 0) {
       if (existing[0].senha_hash) {
         return NextResponse.json(
-          { error: "E-mail ja cadastrado. Use a pagina de login." },
+          { error: "E-mail já cadastrado. Use a página de login." },
           { status: 409 }
         );
       }
@@ -151,7 +151,7 @@ export async function POST(req: NextRequest) {
           emailEnviado: conf.emailEnviado,
         });
       } catch (e) {
-        console.error("Registro: falha ao criar confirmacao (cliente existente)", e);
+        console.error("Registro: falha ao criar confirmação (cliente existente)", e);
         return NextResponse.json({ ok: true, message: "Conta atualizada com sucesso", emailEnviado: false });
       }
     }
@@ -203,7 +203,7 @@ export async function POST(req: NextRequest) {
     } catch (e) {
       // Mesmo raciocínio: a conta JÁ existe. Falhar aqui com 500 faria o usuário achar
       // que o cadastro não foi, e a segunda tentativa seria recusada por e-mail duplicado.
-      console.error("Registro: falha ao criar confirmacao", e);
+      console.error("Registro: falha ao criar confirmação", e);
       return NextResponse.json({ ok: true, message: "Conta criada com sucesso", emailEnviado: false });
     }
   } catch (error) {

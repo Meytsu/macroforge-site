@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     const clientes = await clientesPorEmail<{ id: string; email: string; senha_hash: string | null }>(email, "id,senha_hash");
 
     if (clientes.length === 0) {
-      return NextResponse.json({ error: "Cliente nao encontrado" }, { status: 404 });
+      return NextResponse.json({ error: "Cliente não encontrado" }, { status: 404 });
     }
 
     const cliente = clientes[0];
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     const licencas = await licRes.json();
 
     if (licencas.length === 0) {
-      return NextResponse.json({ error: "Licenca nao encontrada" }, { status: 404 });
+      return NextResponse.json({ error: "Licença não encontrada" }, { status: 404 });
     }
 
     // Zera o device_id

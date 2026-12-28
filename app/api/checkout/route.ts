@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     if (!VENDA_PELO_SITE_ATIVA && emailsTeste().length === 0) {
       return NextResponse.json(
         {
-          error: "As assinaturas estao disponiveis pelo aplicativo na Google Play.",
+          error: "As assinaturas estão disponíveis pelo aplicativo na Google Play.",
           vendaDesativada: true,
           urlApp: URL_PLAY_STORE,
         },
@@ -46,19 +46,19 @@ export async function POST(req: NextRequest) {
 
     const accessToken = process.env.MP_ACCESS_TOKEN;
     if (!accessToken) {
-      return NextResponse.json({ error: "Pagamento indisponivel no momento." }, { status: 500 });
+      return NextResponse.json({ error: "Pagamento indisponível no momento." }, { status: 500 });
     }
     if (!SUPABASE_URL || !SUPABASE_KEY) {
       // Sem banco não dá pra provar que a conta existe — recusa em vez de deixar passar.
-      console.error("checkout: Supabase nao configurado; recusando por seguranca");
-      return NextResponse.json({ error: "Servico indisponivel" }, { status: 503 });
+      console.error("checkout: Supabase não configurado; recusando por segurança");
+      return NextResponse.json({ error: "Serviço indisponível" }, { status: 503 });
     }
 
     // 1) Quem está comprando — do crachá, nunca do corpo (ISSUE-MF-140: só compra quem tem conta).
     const clienteId = await clienteIdDoHeader(req.headers.get("authorization"));
     if (!clienteId) {
       return NextResponse.json(
-        { error: "Sessao expirada. Faca login novamente.", precisaLogin: true },
+        { error: "Sessão expirada. Faça login novamente.", precisaLogin: true },
         { status: 401 }
       );
     }
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const nivel = body?.nivel;
     if (!ehNivelValido(nivel)) {
-      return NextResponse.json({ error: "Plano invalido. Escolha Pro, Mega ou Ultra." }, { status: 400 });
+      return NextResponse.json({ error: "Plano inválido. Escolha Pro, Mega ou Ultra." }, { status: 400 });
     }
     const preco = precoNivel(nivel);
 
@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
     );
     if (!cliRes.ok) {
       console.error("checkout: falha ao ler cliente", cliRes.status);
-      return NextResponse.json({ error: "Servico indisponivel" }, { status: 503 });
+      return NextResponse.json({ error: "Serviço indisponível" }, { status: 503 });
     }
     const clientes = await cliRes.json();
     if (!Array.isArray(clientes) || clientes.length === 0) {
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
     const teste = ehEmailTeste(cliente.email);
     if (!VENDA_PELO_SITE_ATIVA && !teste) {
       return NextResponse.json(
-        { error: "As assinaturas estao disponiveis pelo aplicativo na Google Play.", vendaDesativada: true, urlApp: URL_PLAY_STORE },
+        { error: "As assinaturas estão disponíveis pelo aplicativo na Google Play.", vendaDesativada: true, urlApp: URL_PLAY_STORE },
         { status: 503 }
       );
     }

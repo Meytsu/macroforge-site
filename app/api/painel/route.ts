@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
   try {
     const clienteId = await clienteIdDoHeader(req.headers.get("authorization"));
     if (!clienteId) {
-      return NextResponse.json({ error: "Nao autorizado" }, { status: 401 });
+      return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
     }
 
     // Busca cliente pelo ID DO CRACHA (verificado), não por e-mail do parâmetro.
@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
     const clientes = await clienteRes.json();
 
     if (!Array.isArray(clientes) || clientes.length === 0) {
-      return NextResponse.json({ error: "Cliente nao encontrado" }, { status: 404 });
+      return NextResponse.json({ error: "Cliente não encontrado" }, { status: 404 });
     }
 
     const cliente = clientes[0];

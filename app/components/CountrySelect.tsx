@@ -88,7 +88,7 @@ export function PhoneCodeSelect({
           <div className="p-2">
             <input
               type="text"
-              placeholder="Buscar pais..."
+              placeholder="Buscar país..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               autoFocus
@@ -158,7 +158,7 @@ export function CountrySelect({
           <div className="p-2">
             <input
               type="text"
-              placeholder="Buscar pais..."
+              placeholder="Buscar país..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               autoFocus

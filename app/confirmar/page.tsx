@@ -11,6 +11,7 @@
 import { Suspense, useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
+import { BotaoJanela } from "../components/Janela";
 
 type Estado = "verificando" | "ok" | "erro" | "pedindo";
 
@@ -44,7 +45,7 @@ function ConfirmarConteudo() {
       const data = await res.json();
       // Resposta deliberadamente vaga: o endpoint responde igual pra "não existe" e pra
       // "já confirmado", pra não virar detector de contas. A tela mantém esse contrato.
-      setAvisoReenvio(data.error || "Se houver uma conta pendente com esse e-mail, o codigo foi reenviado.");
+      setAvisoReenvio(data.error || "Se houver uma conta pendente com esse e-mail, o código foi reenviado.");
     } catch {
       setAvisoReenvio("Erro ao conectar.");
     }
@@ -55,7 +56,7 @@ function ConfirmarConteudo() {
     const limpo = valor.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
     if (limpo.length !== 8) {
       setEstado("erro");
-      setMensagem("O codigo tem 8 caracteres.");
+      setMensagem("O código tem 8 caracteres.");
       return;
     }
 
@@ -73,10 +74,10 @@ function ConfirmarConteudo() {
         // `jaConfirmado` também cai aqui de propósito: quem clicou no link e DEPOIS digitou
         // o código (ou clicou duas vezes) fez tudo certo. Mostrar erro seria mentir sobre
         // uma operação que deu certo.
-        setMensagem(data.jaConfirmado ? "Sua conta ja estava confirmada." : "");
+        setMensagem(data.jaConfirmado ? "Sua conta já estava confirmada." : "");
       } else {
         setEstado("erro");
-        setMensagem(data.error || "Codigo invalido.");
+        setMensagem(data.error || "Código inválido.");
       }
     } catch {
       setEstado("erro");
@@ -92,13 +93,11 @@ function ConfirmarConteudo() {
   }, [codigoDaUrl, confirmar]);
 
   return (
-    <main className="min-h-screen bg-[#0D1117] text-white flex items-center justify-center px-4 py-20">
+    <main className="min-h-screen pt-28 pb-8 lg:pt-20 text-white flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <Image src="/icon.png" alt="MacroForge" width={80} height={80} className="mx-auto mb-4" />
-          <h1 className="text-2xl font-bold">
-            Macro<span className="text-amber-500">Forge</span>
-          </h1>
+          <Image src="/escudo.webp" alt="MacroForge" width={222} height={256} className="mx-auto mb-4 h-20 w-auto" />
+          <h1><Image src="/marca.webp" alt="MacroForge" width={961} height={128} className="mx-auto h-8 w-auto" /></h1>
         </div>
 
         <div className="bg-[#161B22] border border-gray-800 rounded-xl p-6 space-y-4 text-center">
@@ -111,7 +110,7 @@ function ConfirmarConteudo() {
               <p className="text-green-400 text-lg font-bold mb-1">E-mail confirmado!</p>
               {mensagem && <p className="text-gray-400 text-sm mb-3">{mensagem}</p>}
               <p className="text-gray-400 text-sm mb-4">
-                Sua conta esta liberada. Se voce deixou a outra aba aberta, ela ja seguiu sozinha.
+                Sua conta está liberada. Se você deixou a outra aba aberta, ela já seguiu sozinha.
               </p>
               <a href="/painel"
                 className="inline-block w-full py-3 rounded-xl font-bold bg-amber-500 hover:bg-amber-600 text-black transition-colors">
@@ -123,7 +122,7 @@ function ConfirmarConteudo() {
           {(estado === "pedindo" || estado === "erro") && (
             <>
               <p className="text-gray-400 text-sm">
-                {estado === "erro" ? mensagem : "Digite o codigo que enviamos por e-mail."}
+                {estado === "erro" ? mensagem : "Digite o código que enviamos por e-mail."}
               </p>
 
               <input
@@ -142,7 +141,7 @@ function ConfirmarConteudo() {
               </button>
 
               <div className="border-t border-gray-800 pt-4 mt-2 space-y-2">
-                <p className="text-gray-500 text-xs">Codigo expirado ou perdido? Reenviamos:</p>
+                <p className="text-gray-500 text-xs">Código expirado ou perdido? Reenviamos:</p>
                 <input
                   type="email" value={emailReenvio}
                   onChange={e => setEmailReenvio(e.target.value)}
@@ -152,7 +151,7 @@ function ConfirmarConteudo() {
                 />
                 <button onClick={reenviar} disabled={reenviando}
                   className="text-amber-500 text-sm hover:underline disabled:text-gray-600">
-                  {reenviando ? "Reenviando..." : "Reenviar codigo"}
+                  {reenviando ? "Reenviando..." : "Reenviar código"}
                 </button>
                 {avisoReenvio && <p className="text-gray-400 text-xs">{avisoReenvio}</p>}
               </div>
@@ -161,7 +160,7 @@ function ConfirmarConteudo() {
         </div>
 
         <p className="text-center mt-6 text-gray-500 text-sm">
-          <a href="/login" className="text-amber-500 hover:underline">Entrar</a>
+          <BotaoJanela nome="entrar">Entrar</BotaoJanela>
         </p>
       </div>
     </main>
@@ -173,7 +172,7 @@ function ConfirmarConteudo() {
 export default function ConfirmarPage() {
   return (
     <Suspense fallback={
-      <main className="min-h-screen bg-[#0D1117] text-white flex items-center justify-center">
+      <main className="min-h-screen pt-28 pb-8 lg:pt-20 text-white flex items-center justify-center">
         <p className="text-gray-400">Carregando...</p>
       </main>
     }>
