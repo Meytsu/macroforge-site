@@ -4,12 +4,13 @@
 // então a rota não abre poder novo e não pede segredo novo. Nunca chamar do navegador nem do app.
 //
 // Corpo: { email, dias (1 a 30) }                                  → SIMULA (o Google confere e não muda nada)
+//        { email, consultar: true }                                → SÓ LÊ: o que o Google diz da assinatura (até vencida)
 //        { email, dias, aplicar: true, cobrancaAtual: "<ISO>" }    → aplica; `cobrancaAtual` vem da simulação e impede
 //                                                                    somar duas vezes
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { clientesPorEmail } from "@/app/api/_lib/email";
-import { adiarCobranca } from "@/app/api/_lib/play";
+import { adiarCobranca, consultarAssinatura } from "@/app/api/_lib/play";
 
 const SUPABASE_URL = process.env.SUPABASE_URL!;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY!;
@@ -28,11 +29,32 @@ function autorizado(req: NextRequest): boolean {
   return timingSafeEqual(h(req.headers.get("authorization") ?? ""), h(`Bearer ${SUPABASE_KEY}`));
 }
 
+/** O que o Google diz da assinatura mais nova da conta. Não grava nada e não devolve o token da compra. */
+async function consultar(email: unknown) {
+  const clientes = await clientesPorEmail<{ id: string; email: string }>(email, "id");
+  if (clientes.length !== 1) return NextResponse.json({ ok: false, motivo: "conta_nao_encontrada" }, { status: 404 });
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/play_subscriptions?cliente_id=eq.${clientes[0].id}` +
+      `&order=criado_em.desc&limit=1&select=purchase_token,data_expiracao,status`,
+    { headers, cache: "no-store" }
+  );
+  const subs = await res.json().catch(() => null);
+  if (!res.ok || !Array.isArray(subs)) throw new Error(`consulta play_subscriptions falhou: HTTP ${res.status}`);
+  if (subs.length === 0) return NextResponse.json({ ok: false, motivo: "sem_assinatura" }, { status: 404 });
+  const a = await consultarAssinatura(subs[0].purchase_token);
+  return NextResponse.json({
+    ok: true,
+    banco: { validade: subs[0].data_expiracao, status: subs[0].status },
+    google: a && { estado: a.subscriptionState, validade: a.expiryTime, renovaSozinho: a.autoRenewing, plano: a.basePlanId },
+  });
+}
+
 export async function POST(req: NextRequest) {
   if (!autorizado(req)) return new Response("Unauthorized", { status: 401 });
 
   try {
     const corpo = await req.json().catch(() => null);
+    if (corpo?.consultar === true) return await consultar(corpo.email);
     const dias = corpo?.dias;
     if (!Number.isInteger(dias) || dias < 1 || dias > DIAS_MAX) {
       return NextResponse.json({ ok: false, motivo: `dias deve ser de 1 a ${DIAS_MAX}` }, { status: 400 });

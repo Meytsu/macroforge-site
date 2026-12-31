@@ -74,7 +74,7 @@ export function precoNivel(nivel: NivelId): number {
  * recusaria um pagamento certo. ⚠️ Esvaziar ({}) uns dias depois de publicar: enquanto está aqui, um link de pagamento
  * antigo guardado ainda compra pelo preço antigo.
  */
-const PRECO_ANTERIOR: Partial<Record<NivelId, number>> = { mega: 39.9, ultra: 49.9 };
+const PRECO_ANTERIOR: Partial<Record<NivelId, number>> = {}; // esvaziado em 2026-12-31 (eram mega 39,90 e ultra 49,90, trocados em 27/12)
 
 /** O valor pago serve para este plano? Só o preço vigente ou o anterior DO MESMO plano (usado pelo /api/webhook). */
 export function precoAceito(nivel: NivelId, valor: number): boolean {
