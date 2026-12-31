@@ -12,6 +12,20 @@ export type Versao = { versionCode: number; versionName: string; changelog: stri
 // Todas as versões publicadas, da mais nova para a mais antiga (a 1.0.3 não tem registro).
 export const HISTORICO: Versao[] = [
   {
+    // o versionCode 18 foi enviado à Play com defeito no refil e nunca saiu: a 1.4.1 publicada é a 19
+    versionCode: 19,
+    versionName: "1.4.1",
+    data: "dezembro de 2026",
+    changelog: [
+      "Dificuldade de 1 a 5: o robô compra as Gemas da Transcendência que faltarem.",
+      "Refil de tempo: quando o tempo de calabouço acaba, ele compra mais com Alz.",
+      "Skills por DG: escolha as automáticas e uma skill especial para quando a vida cair.",
+      "DGs terminam mais rápido e a conversa com NPC está mais ágil.",
+      "O AUTO é religado sozinho se apagar no meio da DG.",
+      "Correções na TG, na reconexão e na leitura do inventário.",
+    ],
+  },
+  {
     versionCode: 17,
     versionName: "1.4.0",
     data: "dezembro de 2026",

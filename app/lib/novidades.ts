@@ -1,6 +1,13 @@
 // O resumo das novidades no quadro da página inicial, uma frase curta por item, por versão. A lista completa continua em
 // app-versoes.ts (Android) e pc.ts (PC). Versão nova sem resumo aqui: o quadro mostra os textos do changelog.
 const ANDROID: Record<string, string[]> = {
+  "1.4.1": [
+    "Dificuldade de 1 a 5: compra as gemas que faltarem",
+    "Refil de tempo: acabou o tempo, ele compra mais com Alz",
+    "Skills por DG: as automáticas e uma para quando a vida cair",
+    "DGs terminam mais rápido e o AUTO religa sozinho",
+    "Correções na TG, na reconexão e no inventário",
+  ],
   "1.4.0": [
     "Robô novo nos Macros Forjados, em todas as telas a partir de 720p",
     "Missão de Guerra (TG) também com o robô novo",
